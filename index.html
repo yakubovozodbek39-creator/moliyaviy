@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Moliya nazariyasi — Test Tizimi</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      /* Light Mode Tokens */
+      --bg-gradient: radial-gradient(circle at 12% 18%, rgba(0, 122, 255, 0.14), transparent 40%),
+                     radial-gradient(circle at 88% 12%, rgba(0, 31, 63, 0.16), transparent 42%),
+                     radial-gradient(circle at 50% 88%, rgba(88, 86, 214, 0.12), transparent 48%),
+                     linear-gradient(135deg, #F0F4FA 0%, #E6ECF5 50%, #F7F9FC 100%);
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-bg-strong: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-shadow: 0 20px 50px rgba(0, 31, 63, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --text-primary: #0B1F3A;
+      --text-secondary: #475569;
+      --navy-accent: #001F3F;
+      --navy-accent-hover: #0B2E59;
+      --navy-soft: rgba(0, 31, 63, 0.08);
+      --option-bg: rgba(255, 255, 255, 0.65);
+      --option-border: rgba(0, 31, 63, 0.10);
+      --option-hover: rgba(255, 255, 255, 0.95);
+      --chip-bg: rgba(255, 255, 255, 0.6);
+      --chip-border: rgba(0, 31, 63, 0.12);
+      --orb-1: rgba(0, 122, 255, 0.18);
+      --orb-2: rgba(0, 31, 63, 0.14);
+      --track-bg: rgba(0, 31, 63, 0.10);
+    }
+
+    [data-theme="dark"] {
+      /* Dark Mode Tokens (Deep Navy iOS Glass) */
+      --bg-gradient: radial-gradient(circle at 15% 15%, rgba(10, 132, 255, 0.20), transparent 40%),
+                     radial-gradient(circle at 85% 15%, rgba(94, 92, 230, 0.18), transparent 42%),
+                     radial-gradient(circle at 50% 85%, rgba(0, 64, 128, 0.28), transparent 48%),
+                     linear-gradient(145deg, #040B16 0%, #071529 50%, #0B1F3A 100%);
+      --glass-bg: rgba(11, 31, 58, 0.62);
+      --glass-bg-strong: rgba(14, 38, 70, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --text-primary: #FFFFFF;
+      --text-secondary: #B8C7DC;
+      --navy-accent: #FFFFFF;
+      --navy-accent-hover: #E6EEF8;
+      --navy-soft: rgba(255, 255, 255, 0.10);
+      --option-bg: rgba(255, 255, 255, 0.06);
+      --option-border: rgba(255, 255, 255, 0.14);
+      --option-hover: rgba(255, 255, 255, 0.12);
+      --chip-bg: rgba(255, 255, 255, 0.08);
+      --chip-border: rgba(255, 255, 255, 0.16);
+      --orb-1: rgba(10, 132, 255, 0.22);
+      --orb-2: rgba(94, 92, 230, 0.16);
+      --track-bg: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-primary);
+      transition: background 0.4s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    /* Ambient floating orbs behind glass */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(70px);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+    .ambient-orb-1 {
+      width: 340px;
+      height: 340px;
+      top: -80px;
+      left: -80px;
+      background: var(--orb-1);
+    }
+    .ambient-orb-2 {
+      width: 380px;
+      height: 380px;
+      bottom: -100px;
+      right: -80px;
+      background: var(--orb-2);
+      animation-delay: -6s;
+    }
+
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(28px, -20px) scale(1.08); }
+    }
+
+    /* Frosted glass card */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 28px;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-chip {
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      color: var(--text-primary);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .glass-chip:hover {
+      background: var(--option-hover);
+      transform: translateY(-1px);
+    }
+    .glass-chip.active {
+      background: var(--navy-accent);
+      color: #FFFFFF;
+      border-color: var(--navy-accent);
+      box-shadow: 0 8px 20px rgba(0, 31, 63, 0.28);
+    }
+    [data-theme="dark"] .glass-chip.active {
+      color: #001F3F;
+      box-shadow: 0 8px 22px rgba(255, 255, 255, 0.20);
+    }
+
+    /* Primary iOS button */
+    .btn-primary {
+      background: var(--navy-accent);
+      color: #FFFFFF;
+      border: none;
+      box-shadow: 0 12px 28px rgba(0, 31, 63, 0.26);
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    [data-theme="dark"] .btn-primary {
+      color: #001F3F;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    .btn-primary:hover {
+      background: var(--navy-accent-hover);
+      transform: translateY(-2px);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* Answer option buttons */
+    .option-btn {
+      background: var(--option-bg);
+      border: 1.5px solid var(--option-border);
+      color: var(--text-primary);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: left;
+    }
+    .option-btn:hover:not(:disabled) {
+      background: var(--option-hover);
+      border-color: rgba(0, 122, 255, 0.45);
+      transform: translateY(-1px);
+    }
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .option-letter {
+      background: var(--navy-soft);
+      color: var(--text-primary);
+      transition: all 0.22s ease;
+    }
+
+    /* Feedback states */
+    .option-correct {
+      background: rgba(16, 185, 129, 0.18) !important;
+      border-color: #10B981 !important;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.22);
+      animation: popSuccess 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .option-correct .option-letter {
+      background: #10B981 !important;
+      color: #FFFFFF !important;
+    }
+
+    .option-wrong {
+      background: rgba(239, 68, 68, 0.18) !important;
+      border-color: #EF4444 !important;
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.20);
+      animation: shakeWrong 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    .option-wrong .option-letter {
+      background: #EF4444 !important;
+      color: #FFFFFF !important;
+    }
+
+    .option-dimmed {
+      opacity: 0.58;
+    }
+
+    @keyframes popSuccess {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    /* Screen transitions */
+    .screen {
+      display: none;
+      animation: fadeSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .screen.active {
+      display: block;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Custom range slider */
+    input[type="range"].ios-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--track-bg);
+      outline: none;
+    }
+    input[type="range"].ios-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--navy-accent);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+    [data-theme="dark"] input[type="range"].ios-slider::-webkit-slider-thumb {
+      border-color: #0B1F3A;
+    }
+    input[type="range"].ios-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Telegram pill hover */
+    .tg-link {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: all 0.24s ease;
+    }
+    .tg-link:hover {
+      transform: translateY(-2px);
+      border-color: rgba(34, 158, 217, 0.55);
+      box-shadow: 0 10px 24px rgba(34, 158, 217, 0.18);
+    }
+
+    .progress-track {
+      background: var(--track-bg);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen relative">
+  <!-- Ambient Background Orbs -->
+  <div class="ambient-orb ambient-orb-1"></div>
+  <div class="ambient-orb ambient-orb-2"></div>
+
+  <!-- Main Wrapper -->
+  <div class="relative z-10 w-full max-w-2xl mx-auto px-4 py-5 sm:py-8 flex-1 flex flex-col justify-between">
+    <!-- Top Header Bar -->
+    <header class="flex items-center justify-between mb-5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl flex items-center justify-center shadow-md"
+             style="background: var(--navy-accent); color: var(--bg-icon, #fff);" id="brandBadge">
+          <svg class="w-5 h-5" id="brandIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider opacity-70" style="color: var(--text-secondary);">iOS Glass Test</p>
+          <p class="text-sm font-bold leading-tight">Moliya nazariyasi</p>
+        </div>
+      </div>
+
+      <!-- Dark / Light Mode Toggle -->
+      <button id="themeToggle"
+              aria-label="Tun/Kun rejimi"
+              class="glass-chip px-3.5 py-2 rounded-2xl flex items-center gap-2 text-xs sm:text-sm font-semibold cursor-pointer">
+        <span id="themeIcon" class="text-base leading-none">🌙</span>
+        <span id="themeLabel">Tun</span>
+      </button>
+    </header>
+
+    <!-- CONTENT AREA -->
+    <main class="flex-1 flex flex-col justify-center">
+
+      <!-- 1. SETTINGS / HOME SCREEN -->
+      <section id="homeScreen" class="screen active">
+        <div class="glass-card p-6 sm:p-8">
+          <div class="text-center mb-7">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mb-3"
+                  style="background: var(--navy-soft); color: var(--text-primary);">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Interaktiv Test Platformasi
+            </span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">
+              Moliya nazariyasi
+            </h1>
+            <p id="totalQuestionsSubtitle" class="text-sm sm:text-base font-medium" style="color: var(--text-secondary);">
+              Barcha test savollari • Har safar javoblar tasodifiy (random) joylashadi
+            </p>
+          </div>
+
+          <!-- Question Count Selector -->
+          <div class="mb-6">
+            <div class="flex items-center justify-between mb-2.5">
+              <label class="text-xs sm:text-sm font-bold uppercase tracking-wide opacity-80">Savollar soni</label>
+              <span id="selectedCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full"
+                    style="background: var(--navy-soft);">20 ta</span>
+            </div>
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-2" id="countSelector">
+              <button type="button" data-count="10" class="glass-chip py-2.5 rounded-2xl text-sm font-bold cursor-pointer">10</button>
+              <button type="button" data-count="20" class="glass-chip active py-2.5 rounded-2xl text-sm font-bold cursor-pointer">20</button>
+              <button type="button" data-count="30" class="glass-chip py-2.5 rounded-2xl text-sm font-bold cursor-pointer">30</button>
+              <button type="button" data-count="40" class="glass-chip py-2.5 rounded-2xl text-sm font-bold cursor-pointer">40</button>
+              <button type="button" data-count="50" class="glass-chip py-2.5 rounded-2xl text-sm font-bold cursor-pointer">50</button>
+              <button type="button" data-count="100" class="glass-chip py-2.5 rounded-2xl text-sm font-bold cursor-pointer">100</button>
+              <button type="button" data-count="all" class="glass-chip col-span-2 sm:col-span-1 py-2.5 rounded-2xl text-sm font-bold cursor-pointer">Jami</button>
+            </div>
+          </div>
+
+          <!-- Timer Selector -->
+          <div class="mb-6">
+            <div class="flex items-center justify-between mb-2.5">
+              <label class="text-xs sm:text-sm font-bold uppercase tracking-wide opacity-80">Har bir savol uchun vaqt</label>
+              <span id="selectedTimeBadge" class="text-xs font-bold px-2.5 py-1 rounded-full"
+                    style="background: var(--navy-soft);">30 soniya</span>
+            </div>
+            <input type="range" id="timeSlider" min="10" max="60" step="5" value="30" class="ios-slider mb-3" />
+            <div class="grid grid-cols-7 gap-1" id="timePresets">
+              <button type="button" data-time="10" class="glass-chip py-1.5 rounded-xl text-xs font-semibold cursor-pointer">10s</button>
+              <button type="button" data-time="15" class="glass-chip py-1.5 rounded-xl text-xs font-semibold cursor-pointer">15s</button>
+              <button type="button" data-time="20" class="glass-chip py-1.5 rounded-xl text-xs font-semibold cursor-pointer">20s</button>
+              <button type="button" data-time="30" class="glass-chip active py-1.5 rounded-xl text-xs font-semibold cursor-pointer">30s</button>
+              <button type="button" data-time="40" class="glass-chip py-1.5 rounded-xl text-xs font-semibold cursor-pointer">40s</button>
+              <button type="button" data-time="50" class="glass-chip py-1.5 rounded-xl text-xs font-semibold cursor-pointer">50s</button>
+              <button type="button" data-time="60" class="glass-chip py-1.5 rounded-xl text-xs font-semibold cursor-pointer">60s</button>
+            </div>
+          </div>
+
+          <!-- Order Mode Toggle -->
+          <div class="mb-7">
+            <label class="block text-xs sm:text-sm font-bold uppercase tracking-wide opacity-80 mb-2.5">Savollar tartibi</label>
+            <div class="grid grid-cols-2 gap-2.5" id="orderSelector">
+              <button type="button" data-order="sequential" class="glass-chip py-3 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+                <span>📋</span> Tartib
+              </button>
+              <button type="button" data-order="random" class="glass-chip active py-3 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+                <span>🎲</span> Random
+              </button>
+            </div>
+          </div>
+
+          <!-- Start Button -->
+          <button id="startQuizBtn" class="btn-primary w-full py-4 rounded-2xl text-base sm:text-lg font-extrabold tracking-wide cursor-pointer flex items-center justify-center gap-2">
+            <span>Testni boshlash</span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. QUIZ GAMEPLAY SCREEN -->
+      <section id="quizScreen" class="screen">
+        <div class="glass-card p-5 sm:p-7">
+          <!-- Top Meta Bar -->
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <button id="quitToHomeBtn" class="glass-chip px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer flex items-center gap-1">
+              ← Chiqish
+            </button>
+            <div class="flex items-center gap-2">
+              <span class="glass-chip px-3 py-1.5 rounded-xl text-xs font-bold">
+                <span id="questionCounter">1 / 20</span>
+              </span>
+              <span class="glass-chip px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-500">
+                ✓ <span id="liveScore">0</span>
+              </span>
+              <span id="timerBadge" class="px-3 py-1.5 rounded-xl text-xs font-extrabold tabular-nums bg-emerald-500/20 text-emerald-600 border border-emerald-500/30">
+                <span id="timerText">30</span>s
+              </span>
+            </div>
+          </div>
+
+          <!-- Overall Quiz Progress Bar -->
+          <div class="progress-track h-1.5 w-full mb-2">
+            <div id="overallProgress" class="h-full rounded-full transition-all duration-300" style="width: 5%; background: var(--navy-accent);"></div>
+          </div>
+
+          <!-- Question Timer Bar -->
+          <div class="progress-track h-2 w-full mb-6">
+            <div id="timerBar" class="h-full rounded-full transition-all duration-200 bg-emerald-500" style="width: 100%;"></div>
+          </div>
+
+          <!-- Question Text -->
+          <div class="mb-6">
+            <p id="questionText" class="text-base sm:text-xl font-bold leading-snug"></p>
+          </div>
+
+          <!-- Options Container -->
+          <div id="optionsContainer" class="flex flex-col gap-3 mb-5"></div>
+
+          <!-- Feedback & 3-Second Auto-Advance Bar -->
+          <div id="feedbackPanel" class="hidden mt-4 pt-4 border-t border-white/20">
+            <div class="flex items-center justify-between gap-3 mb-2.5">
+              <p id="feedbackMessage" class="text-sm font-bold"></p>
+              <button id="nextBtn" class="glass-chip px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer shrink-0">
+                Keyingisi →
+              </button>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-medium" style="color: var(--text-secondary);">
+              <span id="autoNextText">Keyingi savolga 3 soniyada o‘tiladi...</span>
+            </div>
+            <div class="progress-track h-1.5 w-full mt-2">
+              <div id="autoNextBar" class="h-full rounded-full bg-blue-500" style="width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. RESULTS SCREEN -->
+      <section id="resultScreen" class="screen">
+        <div class="glass-card p-6 sm:p-8 text-center">
+          <div id="resultEmoji" class="text-5xl mb-3">🏆</div>
+          <h2 id="resultTitle" class="text-2xl sm:text-3xl font-extrabold mb-1">Ajoyib natija!</h2>
+          <p id="resultSubtitle" class="text-sm sm:text-base mb-6" style="color: var(--text-secondary);">
+            Siz testni muvaffaqiyatli yakunladingiz.
+          </p>
+
+          <!-- Percentage Circle -->
+          <div class="w-32 h-32 mx-auto rounded-full flex flex-col items-center justify-center mb-6 border-4"
+               id="scoreCircle" style="border-color: #10B981; background: rgba(16, 185, 129, 0.12);">
+            <span id="resultPercent" class="text-3xl font-extrabold">0%</span>
+            <span class="text-xs font-semibold opacity-80">To‘g‘ri</span>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="grid grid-cols-3 gap-3 mb-7">
+            <div class="p-3.5 rounded-2xl" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.28);">
+              <p class="text-2xl font-extrabold text-emerald-500" id="statCorrect">0</p>
+              <p class="text-xs font-semibold" style="color: var(--text-secondary);">To‘g‘ri</p>
+            </div>
+            <div class="p-3.5 rounded-2xl" style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.28);">
+              <p class="text-2xl font-extrabold text-red-500" id="statWrong">0</p>
+              <p class="text-xs font-semibold" style="color: var(--text-secondary);">Xato</p>
+            </div>
+            <div class="p-3.5 rounded-2xl" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.28);">
+              <p class="text-2xl font-extrabold text-amber-500" id="statTimeout">0</p>
+              <p class="text-xs font-semibold" style="color: var(--text-secondary);">Vaqt tugadi</p>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <button id="restartBtn" class="btn-primary py-3.5 rounded-2xl text-sm sm:text-base font-bold cursor-pointer">
+              🔄 Qayta boshlash
+            </button>
+            <button id="homeBtn" class="glass-chip py-3.5 rounded-2xl text-sm sm:text-base font-bold cursor-pointer">
+              🏠 Bosh sahifaga qaytish
+            </button>
+          </div>
+
+          <!-- Wrong Answers Review Toggle & Container -->
+          <button id="toggleReviewBtn" class="hidden glass-chip w-full py-3 rounded-2xl text-sm font-bold cursor-pointer mb-3">
+            🔍 Xato javoblarni ko‘rish (<span id="reviewCount">0</span>)
+          </button>
+          <div id="reviewContainer" class="hidden text-left max-h-80 overflow-y-auto flex flex-col gap-3 pr-1"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER WITH TELEGRAM LINK -->
+    <footer class="mt-6 flex justify-center">
+      <a href="https://t.me/yakubov_mvp" target="_blank" rel="noopener noreferrer"
+         class="tg-link inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full text-sm font-semibold no-underline"
+         style="color: var(--text-primary);">
+        <span class="w-6 h-6 rounded-full flex items-center justify-center bg-[#229ED9] text-white shrink-0">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+          </svg>
+        </span>
+        <span>@yakubov_mvp</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ALL 300 QUESTIONS DATA (Index 0 is ALWAYS the correct answer originally)
+    // =========================================================================
+    const QUESTIONS = [
+      { q: "Pensiya yoshiga yaqinlashgan sari insonning inson kapitali odatda qanday o‘zgaradi?", o: ["Kamayib boradi", "Ikki baravar oshadi", "O‘zgarmay qoladi", "Ortib boradi"] },
+      { q: "Moliya nazariyasining uchta analitik ustuni qaysi javobda to‘g‘ri ko‘rsatilgan?", o: ["Vaqt bo‘yicha optimallashtirish, aktivlarni baholash, riskni boshqarish", "Soliqlarni rejalashtirish, buxgalteriya hisobi, audit tekshiruvi", "Marketing, menejment, logistika va kadrlarni boshqarish jarayoni", "Ishlab chiqarish, taqsimot, ayirboshlash va iste’mol jarayonlarining bog‘liqligi"] },
+      { q: "Vaqt chizig‘ida 0 nuqta nimani bildiradi?", o: ["Hozirgi vaqtni", "Oxirgi to‘lov kunini", "Birinchi yil oxirini", "Loyiha tugagan kunni"] },
+      { q: "Risksiz stavka 8%, bozor portfeli kutilgan daromadi 14%, aksiya betasi 1,5. CAPM bo‘yicha aksiyaning kutilgan daromadi qancha?", o: ["17%", "29%", "21%", "14%"] },
+      { q: "Annuitet nima?", o: ["Teng vaqt oraliqlarida to‘lanadigan teng miqdordagi pul oqimlari", "Turli vaqt oraliqlarida to‘lanadigan turli miqdordagi pul oqimlari", "Muddatsiz va o‘zgaruvchan miqdorda to‘lanadigan pul oqimlari", "Faqat muddat oxirida bir marta to‘lanadigan yirik pul oqimi"] },
+      { q: "Yosh investorlar pensiyaga yaqin investorlarga nisbatan odatda qanday portfel tanlaydi?", o: ["Riskliroq, aksiyalar ulushi yuqoriroq", "Faqat qisqa muddatli veksellardan iborat", "Ehtiyotkor, depozitlar ulushi yuqoriroq", "Risksiz, faqat naqd puldan iborat"] },
+      { q: "Pensiyaga jamg‘arishda inflyatsiyani hisobga olmaslik nimaga olib keladi?", o: ["Kelajakdagi xarid qobiliyatini ortiqcha baholashga", "Jamg‘arma miqdorini haqiqatdan kamroq ko‘rsatishga", "Soliq to‘lovlari miqdorining avtomatik oshishiga", "Bank foiz stavkalarining avtomatik pasayishiga"] },
+      { q: "Fermer hosilini oldindan belgilangan narxda sotish bo‘yicha forward shartnoma tuzdi. Bu riskni boshqarishning qaysi usuli?", o: ["Xedjirlash", "Diversifikatsiya", "Riskdan qochish", "Sug‘urtalash"] },
+      { q: "Qarz oluvchi kreditni o‘z vaqtida qaytara olmasligi xavfi qanday ataladi?", o: ["Kredit riski", "Likvidlik riski", "Valyuta riski", "Inflyatsiya riski"] },
+      { q: "Loyihaning boshlang‘ich pul oqimiga nima kiradi?", o: ["Uskunalarni sotib olish va o‘rnatish xarajatlari", "Loyiha tugaganda aktiv sotilishidan tushum", "Loyihaning har yilgi sof foydasi summasi", "Loyihaning oxirgi yildagi mahsulot sotuvidan olingan tushumi"] },
+      { q: "Quyidagilardan qaysi biri moliya bilan bog‘liq kasblarga misol bo‘ladi?", o: ["Moliyaviy tahlilchi va investitsiya menejeri", "Avtobus haydovchisi va oshpaz", "Duradgor usta va metall payvandlovchi ishchi", "Bog‘bon va qurilish ishchisi"] },
+      { q: "Agressiv investor portfelida qaysi aktivlar ulushi yuqori bo‘ladi?", o: ["Aksiyalar", "Naqd pul mablag‘lari", "Davlat obligatsiyalari", "Bank depozitlari"] },
+      { q: "Riskdan qochuvchi investor qanday tanlov qiladi?", o: ["Teng kutilgan daromadda kamroq riskli variantni tanlaydi", "Risk darajasiga e’tibor bermasdan tanlov qiladi", "Teng kutilgan daromadda ko‘proq riskli variantni tanlaydi", "Faqat eng yuqori riskli aktivlarga sarmoya kiritadi"] },
+      { q: "Quyidagilardan qaysi biri moliyaviy aktivga misol bo‘ladi?", o: ["Kompaniya aksiyasi", "Dehqonchilik yer maydoni", "Yuk tashish avtomobili", "Ishlab chiqarish binosi"] },
+      { q: "Portfel 20% (10% daromadli), 30% (20% daromadli) va 50% (6% daromadli) aktivlardan iborat. Portfel kutilgan daromadi qancha?", o: ["11%", "12%", "10%", "36%"] },
+      { q: "Foiz stavkasi riskiga ko‘proq qaysi investor duch keladi?", o: ["Uzoq muddatli obligatsiya egasi", "Bir oylik depozit egasi", "Qisqa muddatli obligatsiya egasi", "Bir haftalik veksel egasi"] },
+      { q: "Obligatsiyaning so‘ndirilish sanasi nima?", o: ["Asosiy qarz to‘liq qaytariladigan sana", "Kompaniya dividendni e’lon qiladigan sana", "Obligatsiya birinchi marta chiqarilgan sana", "Birinchi kupon to‘lovi amalga oshiriladigan sana"] },
+      { q: "Loyiha pul oqimlarini baholashda qaysi pul oqimlari hisobga olinadi?", o: ["Loyiha natijasida yuzaga keladigan qo‘shimcha pul oqimlari", "Firmaning o‘tgan yillardagi sof foydalari yig‘indisi", "Firmaning loyihadan qat’i nazar mavjud barcha pul oqimlari", "Loyihaga qadar sarflangan qaytarilmas xarajatlar summasi"] },
+      { q: "Kuponli obligatsiya egasi investor sifatida nima oladi?", o: ["Davriy foiz to‘lovlari va muddat oxirida nominal qiymat", "Aktivni kelajakda belgilangan narxda sotib olish huquqi", "Kompaniya boshqaruvida ovoz berish huquqi va qoldiq daromad", "Kompaniya foydasidan o‘zgaruvchan miqdordagi dividend to‘lovlari"] },
+      { q: "Tizimli (diversifikatsiya qilinmaydigan) risk qaysi?", o: ["Butun bozorga ta’sir qiluvchi makroiqtisodiy omillar riski", "Bitta tarmoq ichidagi raqobat bilan bog‘liq risk", "Alohida kompaniya faoliyatiga xos bo‘lgan va diversifikatsiyalanadigan risk", "Kompaniya rahbari almashishi bilan bog‘liq risk"] },
+      { q: "Pensiya jamg‘armasini rejalashtirishda real foiz stavkasidan foydalanish nima uchun muhim?", o: ["Inflyatsiya ta’sirini hisobga olib xarid qobiliyatini baholash uchun", "Bank foiz stavkalari o‘zgarishini e’tiborga olmaslik uchun", "Nominal daromadlarni oshirib ko‘rsatish va hisob-kitobni soddalashtirish uchun", "Soliq to‘lovlarini hisob-kitobdan butunlay chiqarib tashlash uchun"] },
+      { q: "Quyidagilardan qaysi biri bilvosita (vositachi orqali) moliyalashtirishga misol bo‘ladi?", o: ["Bankning depozit mablag‘lari hisobidan firmaga kredit berishi", "Davlatning aholiga to‘g‘ridan-to‘g‘ri obligatsiyalar sotishi", "Do‘stning do‘stiga hech qanday vositachisiz qarz berib turishi", "Kompaniyaning birjada o‘z aksiyalarini to‘g‘ridan-to‘g‘ri sotishi"] },
+      { q: "Loyihaga bugun 1 000 000 so‘m kiritilib, 1 yildan keyin 1 150 000 so‘m olinadi. Diskont stavkasi 10% bo‘lsa, NPV taxminan qancha?", o: ["45 455 so‘m", "−45 455 so‘m", "115 000 so‘m", "150 000 so‘m"] },
+      { q: "Xususiy kapital rentabelligi (ROE) qanday hisoblanadi?", o: ["Sof foyda / Xususiy kapital", "Sof foyda / Sotuvdan tushum", "Sof foyda / Jami aktivlar", "Sotuvdan tushum / Jami aktivlar"] },
+      { q: "Quyidagilardan qaysi biri moliyaviy innovatsiyaga misol bo‘ladi?", o: ["Mobil to‘lov tizimlari va ipoteka qimmatli qog‘ozlari", "Yangi turdagi qurilish materiallari va qurilish texnologiyasi", "Yangi ishlab chiqarish liniyasi va konveyer tizimi", "Qishloq xo‘jaligida tomchilatib sug‘orish usuli"] },
+      { q: "2 yildan keyin olinadigan 2 420 000 so‘mning joriy qiymati qancha (diskont stavkasi 10%)?", o: ["2 000 000 so‘m", "2 200 000 so‘m", "2 178 000 so‘m", "1 980 000 so‘m"] },
+      { q: "Uy sotib olishga nisbatan ijaraga olishning afzalligi nimada?", o: ["Katta boshlang‘ich mablag‘ talab qilinmaydi", "Uy egasiga aylanish imkoniyati paydo bo‘ladi", "Uy qiymati oshishidan to‘liq foyda olinadi", "Ipoteka foizlari bo‘yicha imtiyozlar olinadi"] },
+      { q: "Konglomerat qo‘shilish nima?", o: ["Bir-biriga aloqasi bo‘lmagan tarmoqlardagi firmalarning birlashishi", "Ishlab chiqarish zanjirining turli bosqichidagi firmalarning birlashishi", "Bir tarmoqda faoliyat yurituvchi raqobatchi firmalarning birlashishi", "Bitta firmaning ikki mustaqil kompaniyaga bo‘linib ketishi jarayoni"] },
+      { q: "Moliyaviy natijalar to‘g‘risidagi hisobot nimani ko‘rsatadi?", o: ["Davr davomidagi daromad, xarajat va foydani", "Muayyan sanadagi aktiv va majburiyatlar tarkibini", "Faqat korxona xodimlarining sonini", "Faqat kassadagi naqd pul qoldig‘ini"] },
+      { q: "Qimmatli qog‘ozlar emitent tomonidan ilk bor sotiladigan bozor qanday ataladi?", o: ["Birlamchi bozor", "Valyuta bozori", "Ikkilamchi bozor", "Muddatli bozor"] },
+      { q: "Nima uchun so‘mdagi va AQSh dollaridagi kreditlar foiz stavkalari farq qiladi?", o: ["Valyutalar bo‘yicha kutilgan inflyatsiya va kurs o‘zgarishi turlicha", "So‘mdagi kreditlarga umuman soliq solinmasligi sababli", "Dollardagi kreditlarni faqat xorijiy banklar berishi mumkinligi sababli", "Dollardagi kreditlar muddati doim qisqaroq bo‘lgani sababli"] },
+      { q: "Tezkor likvidlik koeffitsienti qanday hisoblanadi?", o: ["(Joriy aktivlar − zaxiralar) / joriy majburiyatlar", "(Jami aktivlar − zaxiralar) / xususiy kapital summasi", "Joriy majburiyatlar / (joriy aktivlar − zaxiralar)", "(Joriy aktivlar + zaxiralar) / joriy majburiyatlar"] },
+      { q: "Aktiv daromadining standart chetlanishi nolga teng bo‘lsa, bu nimani bildiradi?", o: ["Aktiv daromadi o‘zgarmaydi, ya’ni u risksiz", "Aktiv daromadi har doim manfiy bo‘lib qoladi", "Aktiv daromadi juda keskin o‘zgarib turadi", "Aktiv daromadi har yili ikki baravar oshadi"] },
+      { q: "Fond birjasining asosiy vazifasi nima?", o: ["Qimmatli qog‘ozlar savdosini tashkil etish", "Davlat byudjetini tuzish va uning ijrosini ta’minlash", "Aholiga iste’mol kreditlari berish", "Tovarlarni ishlab chiqarish va sotish"] },
+      { q: "Dushmanona qo‘shib olish (hostile takeover) nima?", o: ["Maqsadli kompaniya rahbariyati roziligisiz amalga oshiriladigan sotib olish", "Ikki kompaniyaning teng ulushlarda ixtiyoriy ravishda birlashishi", "Maqsadli kompaniya rahbariyati tashabbusi bilan amalga oshiriladigan sotib olish", "Davlat buyurtmasi asosida majburiy tartibda amalga oshiriladigan sotib olish"] },
+      { q: "Oylik majburiy xarajatlari 4 mln so‘m bo‘lgan oila 3 oylik zaxira jamg‘arma yaratmoqchi. Qancha mablag‘ kerak?", o: ["12 mln so‘m", "7 mln so‘m", "16 mln so‘m", "4 mln so‘m"] },
+      { q: "Real foiz stavkasi nima?", o: ["Inflyatsiya ta’siri chiqarib tashlangan foiz stavkasi", "Bank shartnomasida yozilgan nominal foiz stavkasi", "Markaziy bank belgilaydigan qayta moliyalash stavkasi", "Banklararo bozordagi bir kunlik o‘rtacha foiz stavkasi"] },
+      { q: "Firmaning moliyaviy menejeri asosan qaysi savollarga javob izlaydi?", o: ["Qayerga investitsiya qilish va uni qanday moliyalashtirish", "Xodimlarni qanday kiyimda ishlashga jalb qilish kerakligi", "Ofisni qaysi binoda joylashtirish va qanday bezatish kerakligi", "Mahsulotni qanday rangda va qanday shaklda chiqarish kerakligi"] },
+      { q: "Kapital byudjetlashtirish jarayonining birinchi bosqichi qaysi?", o: ["Investitsiya g‘oyalarini aniqlash", "Loyiha natijalarini tahlil qilish", "Loyihani qayta ko‘rib chiqib baholash", "Loyihani amalga oshirib tugatish"] },
+      { q: "Aksiyali dividend nima?", o: ["Aksiyadorlarga naqd pul o‘rniga qo‘shimcha aksiyalar berilishi", "Aksiyadorlarga qo‘shimcha aksiyalar o‘rniga naqd pul berilishi", "Aksiyalar nominal qiymatining ikki baravar oshirilishi", "Kompaniyaning o‘z aksiyalarini bozordan qayta sotib olishi"] },
+      { q: "Moliyaviy qarorlardagi noaniqlik nimani anglatadi?", o: ["Kelajakdagi natijalarni oldindan aniq bilib bo‘lmasligini", "Barcha natijalar oldindan to‘liq kafolatlanganini", "Qarorlar faqat o‘tgan davrga taalluqli bo‘lishini anglatadi", "Qarorlar hech qachon hisob-kitob talab qilmasligini"] },
+      { q: "Ichki moliyalashtirish manbalari qaysi javobda ko‘rsatilgan?", o: ["Taqsimlanmagan foyda va amortizatsiya ajratmalari", "Moliyaviy lizing va yetkazib beruvchi krediti", "Yangi aksiyalar emissiyasi va venchur kapital", "Bank krediti va korporativ obligatsiyalar chiqarish"] },
+      { q: "Venchur kapital nima?", o: ["Yangi va riskli kompaniyalarga kiritiladigan ulushli investitsiya", "Sug‘urta kompaniyasi tomonidan to‘lanadigan zararni qoplash summasi", "Davlat tomonidan yirik korxonalarga beriladigan imtiyozli kredit", "Bank tomonidan aholiga beriladigan qisqa muddatli iste’mol krediti"] },
+      { q: "Foiz xarajatlari 100 mln so‘m, foyda solig‘i stavkasi 15%. Soliq qalqoni qancha?", o: ["15 mln so‘m", "100 mln so‘m", "115 mln so‘m", "85 mln so‘m"] },
+      { q: "2 yildan keyin olinadigan 1 210 000 so‘mning joriy qiymati qancha (diskont stavkasi 10%)?", o: ["1 000 000 so‘m", "1 100 000 so‘m", "1 089 000 so‘m", "990 000 so‘m"] },
+      { q: "Foyda solig‘i mavjud bo‘lganda qarz bilan moliyalashtirishning afzalligi nimada?", o: ["Foiz to‘lovlari soliq solinadigan bazani kamaytiradi", "Qarz olish natijasida aksiyadorlar soni ko‘payadi", "Qarz olish bankrotlik ehtimolini butunlay yo‘qotadi", "Dividend to‘lovlari soliq solinadigan bazani kamaytiradi"] },
+      { q: "Moliyaviy innovatsiyalar paydo bo‘lishining asosiy sababi nima?", o: ["Moliyaviy xizmatlarni arzonroq va qulayroq qilish ehtiyoji", "Naqd pulsiz hisob-kitoblarni butunlay taqiqlash istagi", "Banklar sonini qonun bilan cheklab qo‘yish zarurati", "Moliyaviy bozorlarni tashqi investorlardan yopish ehtiyoji"] },
+      { q: "Sezuvchanlik tahlili nima?", o: ["Bir omil o‘zgarganda natija qanchalik o‘zgarishini baholash usuli", "Natijani ekspertlar so‘rovi asosida aniqlash usuli", "Faqat o‘tgan davr ma’lumotlarini qayd etib borish usuli", "Barcha omillarni o‘zgarmas deb qabul qilib natijani hisoblash usuli"] },
+      { q: "Investor portfel tuzishda qanday maqsadni ko‘zlaydi?", o: ["Qabul qilinadigan risk darajasida maksimal daromad olish", "Har qanday risk darajasida minimal daromadga rozi bo‘lish", "Daromadga e’tibor bermay faqat aktivlar sonini ko‘paytirish", "Riskni hech qanday chegarasiz oshirib borishga intilish"] },
+      { q: "Moliyaviy bozorda mablag‘ taklif qiluvchilar odatda kimlar bo‘ladi?", o: ["Bo‘sh jamg‘armasi bor uy xo‘jaliklari", "Byudjet taqchilligiga ega bo‘lgan davlat", "Yangi zavod qurayotgan ishlab chiqarish firmalari", "Bankdan kredit olayotgan qarz oluvchilar"] },
+      { q: "Kompaniyaning joriy aktivlari 600 mln so‘m, joriy majburiyatlari 300 mln so‘m. Joriy likvidlik koeffitsienti nechaga teng?", o: ["2,0", "0,5", "1,5", "3,0"] },
+      { q: "Gorizontal qo‘shilish nima?", o: ["Bir tarmoqda faoliyat yurituvchi raqobatchi firmalarning birlashishi", "Ishlab chiqarish zanjirining turli bosqichidagi firmalarning birlashishi", "Davlat va xususiy kompaniyaning qo‘shma korxona tashkil etishi", "Bir-biriga aloqasi bo‘lmagan tarmoqlardagi firmalarning birlashishi"] },
+      { q: "Kapital byudjetlashtirish deganda nima tushuniladi?", o: ["Firmaning uzoq muddatli investitsiya loyihalarini baholash jarayoni", "Firmaning qisqa muddatli majburiyatlarini to‘lash tartibini belgilash", "Firmaning xodimlar ish haqi fondini rejalashtirish va taqsimlash", "Firmaning yillik soliq to‘lovlarini hisoblash va byudjetga o‘tkazish"] },
+      { q: "Portfelning 50% qismi kutilgan daromadi 8% bo‘lgan aktivga, 50% qismi 12% bo‘lgan aktivga joylangan. Portfel kutilgan daromadi qancha?", o: ["10%", "12%", "8%", "20%"] },
+      { q: "Quyidagilardan qaysi biri uy xo‘jaligi majburiyatiga misol bo‘ladi?", o: ["Avtomobil krediti bo‘yicha qarz", "Egalikdagi qimmatli qog‘ozlar portfeli", "Bank depozitidagi jamg‘arma", "Egalikdagi kvartira qiymati"] },
+      { q: "Moliyaviy vositachilarning iqtisodiyot uchun asosiy afzalligi nimada?", o: ["Tranzaksiya va axborot xarajatlarini kamaytiradi", "Barcha investitsiyalarda foydani kafolatlab beradi", "Mijozlar uchun soliqlarni butunlay bekor qiladi", "Bozordagi barcha narxlarni davlat nomidan belgilaydi"] },
+      { q: "1 000 000 so‘m yillik 10% murakkab foiz bilan 2 yilga qo‘yilsa, muddat oxirida qancha bo‘ladi?", o: ["1 210 000 so‘m", "1 221 000 so‘m", "1 200 000 so‘m", "1 100 000 so‘m"] },
+      { q: "Moliyaviy hisob-kitoblarda risksiz stavka sifatida odatda nima olinadi?", o: ["Qisqa muddatli davlat qimmatli qog‘ozlari daromadliligi", "Kriptovalyuta kursining bir yillik o‘rtacha o‘zgarishi", "Tovar birjasidagi oltin narxining yillik o‘sish sur’ati", "Yangi tashkil etilgan kompaniya aksiyalarining kutilgan daromadi"] },
+      { q: "Diversifikatsiya qaysi turdagi riskni kamaytira olmaydi?", o: ["Tizimli (bozor) riskni", "Tarmoqqa xos riskni", "Tizimsiz riskni", "Alohida kompaniya riskini"] },
+      { q: "Kamyob resurslar deganda nima tushuniladi?", o: ["Cheklangan miqdordagi va turlicha foydalanish mumkin bo‘lgan resurslar", "Cheksiz miqdorda mavjud bo‘lgan va hech narsaga arzimaydigan resurslar", "Faqat xorijdan olib kelinadigan va qimmat turadigan import resurslar", "Faqat davlatga tegishli bo‘lgan va sotilmaydigan tabiiy resurslar"] },
+      { q: "Sof joriy qiymat (NPV) qanday aniqlanadi?", o: ["Kelgusi pul oqimlari joriy qiymatidan dastlabki investitsiya ayirmasi", "Yillik sof foydaning dastlabki investitsiya summasiga nisbati", "Kelgusi pul oqimlari oddiy yig‘indisidan dastlabki investitsiya ayirmasi", "Dastlabki investitsiya va soliq to‘lovlarining oddiy yig‘indisi"] },
+      { q: "(1 + i)^n ifodasi qanday ataladi?", o: ["Kelajakdagi qiymat koeffitsienti", "Likvidlik koeffitsienti", "Sotuvlar rentabelligi koeffitsienti", "Diskontlash koeffitsienti"] },
+      { q: "Buxgalteriya balansining asosiy tenglamasi qaysi?", o: ["Aktivlar = Majburiyatlar + Xususiy kapital", "Aktivlar = Daromadlar − Xarajatlar", "Majburiyatlar = Aktivlar + Xususiy kapital", "Aktivlar + Majburiyatlar = Xususiy kapital"] },
+      { q: "Quyidagilardan qaysi biri uy xo‘jaliklari duch keladigan riskka misol bo‘ladi?", o: ["Ishsizlik natijasida daromadni yo‘qotish riski", "Banklararo bozorda likvidlik tanqisligi yuzaga kelish riski", "Markaziy bank valyuta zaxiralarining kamayish riski", "Davlat byudjeti daromad rejasining bajarilmaslik riski"] },
+      { q: "1 000 000 so‘m yillik 10% murakkab foiz bilan 3 yilga qo‘yilsa, muddat oxirida qancha bo‘ladi?", o: ["1 331 000 so‘m", "1 210 000 so‘m", "1 464 100 so‘m", "1 300 000 so‘m"] },
+      { q: "Portfelning 60% qismi kutilgan daromadi 10% bo‘lgan aktivga, 40% qismi 15% bo‘lgan aktivga joylangan. Portfel kutilgan daromadi qancha?", o: ["12%", "12,5%", "25%", "13%"] },
+      { q: "Obligatsiya nominal qiymatidan arzonroq narxda sotilsa, bu qanday ataladi?", o: ["Chegirma bilan sotish", "Nominal bo‘yicha sotish", "Kafolat asosida sotish", "Mukofot bilan sotish"] },
+      { q: "Vertikal qo‘shilish nima?", o: ["Ishlab chiqarish zanjirining turli bosqichidagi firmalarning birlashishi", "Davlat va xususiy kompaniyaning qo‘shma korxona tashkil etishi", "Bir tarmoqda faoliyat yurituvchi raqobatchi firmalarning o‘zaro birlashishi", "Bir-biriga aloqasi bo‘lmagan tarmoqlardagi firmalarning birlashishi"] },
+      { q: "Joriy qiymatdan kelajakdagi qiymatni hisoblash jarayoni qanday ataladi?", o: ["Kompaundlash", "Amortizatsiyalash", "Indekslash", "Diskontlash"] },
+      { q: "Forward shartnomaning fyuchersdan asosiy farqi nimada?", o: ["Birjadan tashqarida tomonlarning o‘zaro kelishuvi bilan tuziladi", "Tomonlarga hech qanday majburiyat yuklamaydigan shartnoma bo‘ladi", "Faqat oddiy aksiyalarni sotib olish uchun tuziladigan shartnoma bo‘ladi", "Faqat birjada standart shartlar asosida tuziladi va sotiladi"] },
+      { q: "Varrant (kafolat qog‘ozi) nima?", o: ["Egasiga aksiyani belgilangan narxda sotib olish huquqini beruvchi qog‘oz", "Egasiga muddat davomida qat’iy foiz daromadi beruvchi qarz qog‘ozi", "Egasiga aksiyani belgilangan narxda sotish majburiyatini yuklovchi qog‘oz", "Egasiga kompaniya mulkiga birinchi navbatda da’vo beruvchi qog‘oz"] },
+      { q: "Yil davomida foizlarni kapitallashtirish soni ortsa, samarali yillik stavka qanday o‘zgaradi?", o: ["Oshadi", "O‘zgarmaydi", "Kamayadi", "Nolga tenglashadi"] },
+      { q: "Tashqi moliyalashtirish manbalari qaysi javobda ko‘rsatilgan?", o: ["Bank krediti, obligatsiya va yangi aksiyalar emissiyasi", "Taqsimlanmagan foyda va amortizatsiya ajratmalari", "Asosiy vositalarni qayta baholash va zaxira kapitali", "Debitorlik qarzlarini undirish va zaxiralarni kamaytirish"] },
+      { q: "Uy xo‘jaligining riskni boshqarish qaroriga qaysi biri misol bo‘ladi?", o: ["Uyni yong‘indan sug‘urtalash shartnomasini tuzish", "Ipoteka krediti olish uchun bankka ariza berish", "Oylik daromadning bir qismini muntazam jamg‘arish", "Bo‘sh mablag‘ni bank depozitiga qo‘yib qo‘yish"] },
+      { q: "Moliyaviy tizimdagi rag‘batlantirish muammolariga qaysilar kiradi?", o: ["Ma’naviy xavf, salbiy tanlov va agentlik muammosi", "Inflyatsiya, ishsizlik va iqtisodiy o‘sish sur’ati", "Soliq stavkasi, bojxona to‘lovi va aksiz solig‘i", "Valyuta kursi, eksport hajmi va import hajmi"] },
+      { q: "Quyidagilardan qaysi biri risksiz aktivga eng yaqin hisoblanadi?", o: ["Qisqa muddatli davlat qimmatli qog‘ozlari", "Yangi tashkil etilgan kompaniya aksiyalari", "Venchur loyihadagi ulushli investitsiyalar", "Tovar birjasidagi fyuchers shartnomalari"] },
+      { q: "A loyihaning NPV ko‘rsatkichi +50 mln so‘m, B loyihaniki −20 mln so‘m. Qaysi loyiha qabul qilinadi?", o: ["Faqat A loyiha", "Ikkala loyiha ham", "Hech qaysi loyiha", "Faqat B loyiha"] },
+      { q: "Loyihaga bugun 500 000 so‘m kiritilib, 1 yildan keyin 660 000 so‘m olinadi. Diskont stavkasi 10% bo‘lsa, NPV qancha?", o: ["100 000 so‘m", "600 000 so‘m", "60 000 so‘m", "160 000 so‘m"] },
+      { q: "Quyidagilardan qaysi biri to‘g‘ridan-to‘g‘ri moliyalashtirishga misol bo‘ladi?", o: ["Kompaniyaning investorlarga bevosita obligatsiya sotishi", "Bankning depozitchilar mablag‘i hisobidan kredit berishi", "Sug‘urta kompaniyasining mukofotlarni investitsiya qilishi", "Investitsiya fondining jamlangan mablag‘ni joylashtirishi"] },
+      { q: "Aksiya narxi 20 000 so‘m, muomaladagi aksiyalar soni 1 000 000 ta. Bozor kapitalizatsiyasi qancha?", o: ["20 mlrd so‘m", "2 mlrd so‘m", "200 mln so‘m", "20 mln so‘m"] },
+      { q: "Quyidagilardan qaysi biri kapital bozori instrumentiga misol bo‘ladi?", o: ["10 yillik korporativ obligatsiya", "1 oylik bank depozit sertifikati", "Bir kunlik banklararo kredit", "3 oylik g‘aznachilik veksellari"] },
+      { q: "Kapital tuzilmasi nima?", o: ["Firma moliyalashtirishida qarz va xususiy kapital nisbati", "Firma balansidagi asosiy va aylanma aktivlar o‘rtasidagi nisbat", "Firmaning yillik daromadlari va xarajatlari nisbati", "Firmaning eksport va import operatsiyalari nisbati"] },
+      { q: "Quyidagilardan qaysi biri uy xo‘jaligining iste’mol va jamg‘arish qaroriga misol bo‘ladi?", o: ["Joriy daromadning qancha qismini kelajak uchun ajratishni hal qilish", "Uy sotib olish uchun ipoteka krediti olishni hal qilish", "Jamg‘armalarni aksiya yoki obligatsiyaga joylashtirishni hal qilish yo‘li", "Hayotni sug‘urtalash shartnomasini tuzishni hal qilish"] },
+      { q: "Riskdan qochish usuliga qaysi holat misol bo‘ladi?", o: ["Xavfli loyihada umuman ishtirok etmaslik", "Uy-joyni yong‘indan sug‘urta qilish", "Portfelni turli xil aktivlar bilan to‘ldirish", "Narxni oldindan qat’iy belgilab forward tuzish"] },
+      { q: "2 000 000 so‘m yillik 15% foiz bilan 1 yilga qo‘yilsa, yil oxirida qancha bo‘ladi?", o: ["2 300 000 so‘m", "2 150 000 so‘m", "2 600 000 so‘m", "1 700 000 so‘m"] },
+      { q: "Imtiyozli aksiya qanday xususiyatga ega?", o: ["Odatda qat’iy dividend beradi, ovoz berish huquqi cheklangan", "Belgilangan muddatda nominal qiymati qaytariladigan qarz qog‘ozi", "Aktivni kelajakda sotib olish huquqini beruvchi hosilaviy shartnoma", "Odatda o‘zgaruvchan dividend beradi, ovoz berish huquqi to‘liq"] },
+      { q: "Solishtirma usulda kompaniya qiymati qanday aniqlanadi?", o: ["O‘xshash kompaniyalarning bozor multiplikatorlari asosida", "Kompaniyaning o‘tgan yilgi soliq to‘lovlari asosida", "Kompaniya aktivlarining balans qiymati yig‘indisi asosida", "Kompaniya xodimlari soni va ish haqi fondi asosida"] },
+      { q: "Qimmatli qog‘ozlar bozori chizig‘i (SML) qaysi ko‘rsatkichlar o‘rtasidagi bog‘liqlikni ifodalaydi?", o: ["Kutilgan daromad va beta koeffitsienti", "Kutilgan daromad va standart chetlanish", "Foiz stavkasi va qarz muddati", "Inflyatsiya va ishsizlik darajasi"] },
+      { q: "Sug‘urta kompaniyasi riskni qanday mexanizm orqali kamaytiradi?", o: ["Ko‘plab sug‘urtalanuvchilar risklarini birlashtirish orqali", "Faqat hech qanday riski yo‘q mijozlarni sug‘urtalash orqali", "Barcha mijozlardan bir xil miqdorda soliq undirish orqali", "Zararlarni qoplashdan butunlay bosh tortish va rad etish orqali"] },
+      { q: "Qarzning xususiy kapitalga nisbati nimani ko‘rsatadi?", o: ["Firma qanchalik qarz hisobiga moliyalashtirilganini", "Firma qanchalik tez va ko‘p mahsulot sotayotganini bildiradi", "Firma qancha xodim yollaganini", "Firma qancha soliq to‘layotganini"] },
+      { q: "Kutilayotgan inflyatsiya oshsa, nominal foiz stavkalari qanday o‘zgaradi?", o: ["Oshadi", "O‘zgarmaydi", "Kamayadi", "Nolga tushadi"] },
+      { q: "Moliyaviy leverej nima?", o: ["Faoliyatni moliyalashtirishda qarz mablag‘laridan foydalanish", "Kompaniya aksiyalarini nominal qiymatidan arzon sotib yuborish", "Kompaniyaning barcha qarzlarini muddatidan oldin to‘lab qo‘yish", "Faoliyatni faqat taqsimlanmagan foyda hisobidan moliyalashtirish"] },
+      { q: "Oddiy qoplanish muddati usulining asosiy kamchiligi nimada?", o: ["Pulning vaqt qiymatini hisobga olmaydi", "Hisoblash juda murakkab va ko‘p vaqt oladi", "Faqat tijorat banklari uchun qo‘llaniladi", "Investitsiya summasini umuman hisobga olmaydi"] },
+      { q: "72 qoidasiga ko‘ra yillik 6% stavkada pul taxminan necha yilda ikki baravar ko‘payadi?", o: ["12 yilda", "9 yilda", "6 yilda", "18 yilda"] },
+      { q: "Salbiy tanlov (adverse selection) nima?", o: ["Riskli mijozlarning sug‘urtaga ko‘proq murojaat qilishi", "Investorlarning diversifikatsiyalangan portfelni tanlashi", "Sug‘urtalangan tomonning ehtiyotkorligi pasayib, risk ortishi", "Bankning eng ishonchli qarz oluvchilarni saralab olishi"] },
+      { q: "Teskari (inversiyalangan) daromadlilik egri chizig‘i ko‘pincha nimadan dalolat beradi?", o: ["Kelajakda iqtisodiy sekinlashuv kutilayotganidan", "Kelajakda jadal iqtisodiy o‘sish kutilayotganidan", "Uzoq muddatli qarzlarda risk yo‘qligidan", "Inflyatsiya keskin tezlashishi kutilayotganidan"] },
+      { q: "Quyidagilardan qaysi biri moliyaviy tizim funksiyasi hisoblanadi?", o: ["To‘lovlarni amalga oshirish va hisob-kitoblarni yuritish", "Tovarlarni ishlab chiqarish va ularni ulgurji sotish", "Ish o‘rinlarini yaratish va ish haqi miqdorini belgilash", "Mahsulot sifatini nazorat qilish va sertifikatlash"] },
+      { q: "Kapital byudjetlashtirishda loyiha pul oqimlari qaysi stavka bo‘yicha diskontlanadi?", o: ["Loyiha riskiga mos keladigan kapital qiymati bo‘yicha", "Joriy yildagi inflyatsiya darajasi bo‘yicha", "Firma aksiyalari bo‘yicha to‘lanadigan dividend stavkasi bo‘yicha", "Bank depozitlarining o‘rtacha stavkasi bo‘yicha"] },
+      { q: "Investor barcha mablag‘ini bitta kompaniya aksiyasiga joyladi. Uning asosiy xatosi nimada?", o: ["Mablag‘ni diversifikatsiya qilmaganida", "Daromad bo‘yicha soliq to‘laganida", "Aksiya bozori haqida o‘qib chiqqanida", "Bankdan qo‘shimcha iste’mol krediti olmaganida"] },
+      { q: "Kliring va hisob-kitob tizimining asosiy vazifasi nima?", o: ["Ishtirokchilarning o‘zaro to‘lov talablarini hisoblab, mablag‘ o‘tkazish", "Aholidan soliq yig‘ib, ularni davlat byudjetiga o‘tkazib borish", "Tovarlar sifatini tekshirib, ularga muvofiqlik sertifikati berish", "Korxonalarning ishlab chiqarish rejalarini tuzib, bajarilishini nazorat qilish"] },
+      { q: "Murakkab foiz oddiy foizdan nimasi bilan farq qiladi?", o: ["Foiz avval hisoblangan foizlarga ham hisoblanadi", "Foiz faqat muddat oxirida bir marta to‘lanadi", "Foiz faqat boshlang‘ich summaga hisoblanadi", "Foiz stavkasi har yili avtomatik ravishda pasayib boradi"] },
+      { q: "Xususiy kapital ulushi 50%, qarz ulushi 50%, xususiy kapital qiymati 20%, qarz qiymati 10%. Soliqni hisobga olmaganda WACC qancha?", o: ["15%", "30%", "10%", "20%"] },
+      { q: "Nima uchun bugungi pul kelajakdagi shuncha pulga qaraganda qimmatroq?", o: ["Bugungi pulni investitsiya qilib foiz olish mumkin", "Bugungi pulga hech qanday soliq solinmaydi", "Kelajakda pul muomaladan butunlay chiqarib olinadi", "Kelajakdagi pul faqat xorijiy valyutada bo‘ladi"] },
+      { q: "Ta’lim krediti olib o‘qishning moliyaviy mantiqi nimada?", o: ["Kelajakdagi yuqoriroq daromad hisobidan kreditni qaytarish", "O‘qish davomida har oy ish haqi to‘lanishiga erishish", "Kreditni hech qachon qaytarmaslik imkoniyatiga ega bo‘lish", "Davlatdan qaytarilmaydigan bepul grant olish kafolati"] },
+      { q: "Moliyaviy vositachilar deganda nima tushuniladi?", o: ["Asosiy faoliyati moliyaviy xizmatlar ko‘rsatish bo‘lgan firmalar", "Asosiy faoliyati transport va logistika xizmati bo‘lgan firmalar", "Asosiy faoliyati sanoat mahsulotini ishlab chiqarish bo‘lgan firmalar", "Asosiy faoliyati qishloq xo‘jaligi mahsulotini yetishtirish bo‘lgan firmalar"] },
+      { q: "Likvidlik riski nimani anglatadi?", o: ["Aktivni tez va zararsiz sotib bo‘lmaslik xavfini", "Qarz oluvchining qarzni qaytarmaslik xavfini", "Valyuta kursining keskin o‘zgarib ketish xavfini", "Foiz stavkalarining kutilmaganda oshib ketish xavfini"] },
+      { q: "Quyidagilardan qaysi biri tizimsiz riskka misol bo‘ladi?", o: ["Kompaniya zavodida yong‘in chiqishi", "Mamlakatda umumiy inflyatsiyaning tezlashishi", "Jahon iqtisodiyotida retsessiya boshlanishi", "Markaziy bankning asosiy stavkani oshirishi"] },
+      { q: "Kompaniya qiymatini baholashning asosiy usullari qaysi javobda ko‘rsatilgan?", o: ["Daromad, solishtirma va xarajat usullari", "Statistik, grafik va jadval usullari", "Kadrlar, ishlab chiqarish va ta’minot usullari", "Marketing, reklama va savdo usullari"] },
+      { q: "Uy xo‘jaligining investitsiya qaroriga qaysi biri misol bo‘ladi?", o: ["Jamg‘armani aksiya yoki depozitga joylashtirishni tanlash", "Oylik daromadning qancha qismini sarflashni hal qilish", "Uy sotib olish uchun kredit olish-olmaslikni hal qilish", "Kasallik xavfidan sug‘urta polisi sotib olishni hal qilish"] },
+      { q: "Aksiyador va obligatsiya egasining asosiy farqi nimada?", o: ["Aksiyador kompaniya egasi, obligatsiya egasi esa kreditor hisoblanadi", "Ikkalasi ham kompaniya egasi hisoblanadi va dividend oladi", "Ikkalasi ham kompaniyaning kreditori hisoblanadi va foiz oladi", "Aksiyador kreditor, obligatsiya egasi esa kompaniya egasi hisoblanadi"] },
+      { q: "Qarz bilan moliyalashtirishning ulush bilan moliyalashtirishdan asosiy farqi nimada?", o: ["Qarz bo‘yicha to‘lovlar qat’iy belgilangan va majburiy hisoblanadi", "Qarz egalari kompaniyaning qoldiq daromadiga da’vo qilish huquqiga ega", "Qarz egalari kompaniya boshqaruvida ovoz berish huquqiga ega bo‘ladi", "Qarz bo‘yicha to‘lovlar firma foydasiga bog‘liq va ixtiyoriy hisoblanadi"] },
+      { q: "Nima uchun uzoq muddatli obligatsiyalar stavkasi odatda qisqa muddatlilarnikidan yuqori bo‘ladi?", o: ["Investorlar uzoq muddat uchun qo‘shimcha mukofot talab qiladi", "Uzoq muddatli obligatsiyalar daromadiga umuman soliq solinmaydi", "Qisqa muddatli obligatsiyalar riskliroq hisoblanadi", "Uzoq muddatli obligatsiyalarni faqat banklar sotib oladi"] },
+      { q: "Shirkat (hamkorlik) shaklidagi biznesning o‘ziga xos xususiyati nima?", o: ["Ikki yoki undan ortiq sherik birgalikda egalik qiladi", "Biznesga faqat davlat organlari egalik qiladi", "Egalik ulushlari fond birjasida erkin sotiladi", "Biznesga faqat bitta jismoniy shaxs to‘liq egalik qiladi"] },
+      { q: "Quyidagilardan qaysi biri portfelni diversifikatsiyalashga misol bo‘ladi?", o: ["Mablag‘ni aksiya, obligatsiya va depozitga bo‘lish", "Barcha mablag‘ni uyda naqd pul ko‘rinishida saqlash", "Barcha mablag‘ni bitta bankning depozitiga qo‘yish", "Barcha mablag‘ni bitta kompaniya aksiyasiga joylash"] },
+      { q: "Shaxsiy moliyaviy rejalashtirishda zaxira (favqulodda) jamg‘armaning maqsadi nima?", o: ["Kutilmagan xarajatlar va daromad yo‘qotilishiga tayyor turish", "Qimmatli qog‘ozlar bozorida yuqori daromad olish", "Soliq imtiyozlarini olish maqsadida soliq organiga hisobot taqdim etish", "Ipoteka kreditini muddatidan oldin to‘liq qoplash"] },
+      { q: "Moliyaviy tizim nima?", o: ["Moliyaviy shartnomalar tuziladigan va risklar almashadigan bozorlar va institutlar majmui", "Mamlakatdagi barcha ishlab chiqarish korxonalari va ularning filiallari majmui", "Davlat byudjeti daromadlari va xarajatlarini rejalashtiruvchi davlat organlari va idoralari majmui", "Tashqi savdo operatsiyalarini nazorat qiluvchi bojxona va soliq organlari majmui"] },
+      { q: "Xususiy kapital qiymati odatda qarz qiymatidan nima uchun yuqori bo‘ladi?", o: ["Aksiyadorlar kreditorlarga nisbatan ko‘proq risk oladi", "Qarz bo‘yicha foizlar hech qachon to‘lanmaydi va kechiriladi", "Aksiyalar bo‘yicha dividend to‘lash qonun bilan majburiy", "Kreditorlar aksiyadorlarga nisbatan ko‘proq risk oladi"] },
+      { q: "Korporatsiyada ikki karra soliq solish nimani anglatadi?", o: ["Foydaga ham, dividendlarga ham soliq solinishi", "Importga ham, eksportga ham bojxona to‘lovi olinishi", "Mol-mulkka yilda ikki marta soliq solinishi", "Faqat ish haqiga ikki marta soliq solinishi"] },
+      { q: "Daromadlilik egri chizig‘ini tuzish uchun qaysi obligatsiyalardan foydalaniladi?", o: ["Bir xil emitentning turli muddatli obligatsiyalaridan", "Faqat bir kunlik banklararo kreditlar stavkalaridan", "Faqat aksiyalarning dividend daromadliligidan", "Turli emitentlarning bir xil muddatli obligatsiyalaridan"] },
+      { q: "Nominal stavka 12%, inflyatsiya 15%. Taqribiy real foiz stavkasi qancha?", o: ["−3%", "12%", "27%", "3%"] },
+      { q: "Aksiyadorlarning umumiy yig‘ilishi nima?", o: ["Aksiyadorlik jamiyatining oliy boshqaruv organi", "Kompaniyaning buxgalteriya bo‘limi xodimlari", "Kompaniyani tekshiruvchi davlat soliq organi", "Kompaniya xodimlarining kasaba uyushmasi qo‘mitasi"] },
+      { q: "Moliyaviy tizimni o‘rganishda funksional yondashuvning mohiyati nimada?", o: ["Funksiyalar barqaror, institutlar esa vaqt o‘tishi bilan o‘zgaradi", "Institutlar barqaror, funksiyalar esa vaqt o‘tishi bilan o‘zgaradi", "Funksiyalar ham, institutlar ham hech qachon o‘zgarmaydi", "Moliyaviy tizim faqat davlat institutlaridan iborat bo‘ladi"] },
+      { q: "Risk boshqaruvi jarayoni bosqichlarining to‘g‘ri ketma-ketligini ko‘rsating?", o: ["Aniqlash, baholash, usul tanlash, amalga oshirish, qayta ko‘rib chiqish", "Usul tanlash, qayta ko‘rib chiqish, aniqlash, baholash, amalga oshirish", "Amalga oshirish, aniqlash, baholash, qayta ko‘rib chiqish, usul tanlash", "Baholash, amalga oshirish, aniqlash, usul tanlash, qayta ko‘rib chiqish"] },
+      { q: "Uy xo‘jaligining sof boyligi manfiy bo‘lishi nimani bildiradi?", o: ["Majburiyatlar aktivlardan ko‘p ekanini", "Aktivlar majburiyatlardan ko‘p ekanini", "Oilada qarzlar umuman yo‘q ekanini", "Oylik daromad xarajatlardan ko‘p ekanini"] },
+      { q: "Moliyaviy tizimning axborot berish funksiyasiga qaysi holat misol bo‘ladi?", o: ["Birjadagi aksiya narxlari orqali ma’lumot tarqalishi", "Uy-joyni yong‘in xavfidan sug‘urta kompaniyasida sug‘urtalash", "Talabaga o‘qish uchun ta’lim krediti berish", "Plastik karta orqali do‘konda xarid qilish"] },
+      { q: "Har yil oxirida 1 000 000 so‘mdan 2 yil davomida 10% stavka bilan jamg‘arilsa, 2-yil oxirida qancha bo‘ladi?", o: ["2 100 000 so‘m", "2 210 000 so‘m", "2 000 000 so‘m", "2 200 000 so‘m"] },
+      { q: "Joriy qiymat (PV) nima?", o: ["Kelajakdagi pul summasining bugungi qiymati", "Pul summasining banknotada yozilgan qiymati", "Pul summasining xorijiy valyutadagi qiymati", "Bugungi pul summasining kelajakdagi qiymati"] },
+      { q: "Moliyaviy koeffitsientlar tahlilining asosiy maqsadi nima?", o: ["Firmaning moliyaviy holatini baholash va taqqoslash", "Firmaning xodimlari sonini ko‘paytirish va kamaytirish", "Firmaning reklama xarajatlarini rejalashtirish va tarqatish", "Firmaning mahsulot dizaynini tanlash va o‘zgartirish"] },
+      { q: "Riskni oldini olish (kamaytirish) choralariga qaysi biri misol bo‘ladi?", o: ["Omborda yong‘in signalizatsiyasini o‘rnatish", "Barcha zararni o‘z mablag‘idan qoplashga rozi bo‘lish", "Xavfli faoliyatdan butunlay voz kechish", "Barcha mablag‘ni bitta aktivga joylashtirish"] },
+      { q: "Inson kapitali nima?", o: ["Insonning kelajakdagi mehnat daromadlarining joriy qiymati", "Insonning qimmatli qog‘ozlar portfelining qiymati", "Insonga tegishli ko‘chmas mulkning bozor qiymati", "Insonning bank hisobidagi joriy va muddatli jamg‘armalari summasi"] },
+      { q: "Korporatsiyada aksiyadorlar boyligi qaysi ko‘rsatkich orqali kuzatiladi?", o: ["Aksiyaning bozor narxi", "Ofis binosining maydoni", "Xodimlarning umumiy soni", "Mahsulot turlarining soni"] },
+      { q: "Korporatsiyada moliyaviy boshqaruvning asosiy maqsadi nima deb qaraladi?", o: ["Aksiyadorlar boyligini maksimallashtirish", "Soliq to‘lovlarini imkon qadar maksimallashtirish", "Xodimlar sonini maksimallashtirish", "Sotuv hajmini maksimallashtirish"] },
+      { q: "72 qoidasiga ko‘ra yillik 8% stavkada pul taxminan necha yilda ikki baravar ko‘payadi?", o: ["9 yilda", "8 yilda", "6 yilda", "12 yilda"] },
+      { q: "Oylik daromad 10 mln so‘m, xarajatlar 8 mln so‘m. Daromadning necha foizi jamg‘ariladi?", o: ["20%", "80%", "25%", "2%"] },
+      { q: "Portfelning kutilgan daromadi qanday aniqlanadi?", o: ["Aktivlar kutilgan daromadlarining ulushlar bo‘yicha vaznli o‘rtachasi", "Aktivlar kutilgan daromadlarining o‘zaro ko‘paytmasi", "Aktivlar kutilgan daromadlarining ulushlar hisobga olinmagan oddiy yig‘indisi", "Portfeldagi eng yuqori daromadli aktivning kutilgan daromadi"] },
+      { q: "Pensiya rejasida foiz stavkasini 5% va 8% deb olib natijalarni taqqoslash qanday tahlil hisoblanadi?", o: ["Sezuvchanlik tahlili", "Gorizontal moliyaviy tahlil", "Bozor segmentatsiyasi tahlili", "Koeffitsientlar tahlili"] },
+      { q: "Pensiya uchun jamg‘arishni erta boshlashning asosiy afzalligi nimada?", o: ["Murakkab foiz hisobiga jamg‘arma tezroq o‘sadi", "Bank foiz stavkasi har yili albatta oshib boradi", "Inflyatsiya jamg‘armaga umuman ta’sir qilmaydi", "Jamg‘armaga hech qachon soliq solinmaydi"] },
+      { q: "Fyuchers shartnomasi nima?", o: ["Kelajakda aktivni belgilangan narxda yetkazish bo‘yicha birjaviy majburiyat", "Kelajakda aktivni sotib olish bo‘yicha majburiyatsiz huquq beruvchi shartnoma", "Bank tomonidan beriladigan qisqa muddatli kredit to‘g‘risidagi shartnoma", "Kompaniya foydasidan dividend olish huquqini beruvchi qimmatli qog‘oz"] },
+      { q: "Dividend fondi 100 mln so‘m, aksiyalar soni 50 000 ta. Bir aksiyaga to‘g‘ri keladigan dividend qancha?", o: ["2 000 so‘m", "500 so‘m", "20 000 so‘m", "5 000 so‘m"] },
+      { q: "Joriy likvidlik koeffitsienti qanday hisoblanadi?", o: ["Joriy aktivlar / Joriy majburiyatlar", "Joriy majburiyatlar / Joriy aktivlar", "Sof foyda / Sotuvdan tushum", "Jami majburiyatlar / Xususiy kapital"] },
+      { q: "Soliqlar bo‘lmagan holat uchun Modilyani-Miller birinchi teoremasining mazmuni nima?", o: ["Firma qiymati kapital tuzilmasiga bog‘liq emas", "Firma qiymati qarz ulushi oshishi bilan kamayadi", "Firma qiymati qarz ulushi oshishi bilan oshadi", "Firma qiymati faqat dividend siyosatiga bog‘liq"] },
+      { q: "Har yil oxirida 500 000 so‘mdan 2 yil davomida 20% stavka bilan jamg‘arilsa, 2-yil oxirida qancha bo‘ladi?", o: ["1 100 000 so‘m", "1 200 000 so‘m", "1 000 000 so‘m", "1 220 000 so‘m"] },
+      { q: "Sug‘urtalash xedjirlashdan nimasi bilan farq qiladi?", o: ["Mukofot to‘lanadi va foyda olish imkoniyati saqlanadi", "Risk saqlanib qoladi va zarar miqdori oshib ketadi", "Faqat bitta aktivga sarmoya kiritish talab qilinadi", "Mukofot to‘lanmaydi va foyda olish imkoniyati yo‘qoladi"] },
+      { q: "Riskni o‘lchashda eng ko‘p qo‘llaniladigan statistik ko‘rsatkich qaysi?", o: ["Standart chetlanish", "O‘rtacha arifmetik qiymat", "Moda ko‘rsatkichi", "Mediana ko‘rsatkichi"] },
+      { q: "Sug‘urta mukofoti nima?", o: ["Sug‘urtalanuvchining sug‘urta kompaniyasiga to‘laydigan to‘lovi", "Sug‘urta agentiga ish haqi sifatida to‘lanadigan mablag‘ miqdori", "Sug‘urta kompaniyasi zararni qoplash uchun to‘laydigan summa", "Davlat tomonidan sug‘urta kompaniyasiga beriladigan subsidiya"] },
+      { q: "Aktivlar aylanuvchanligi koeffitsienti qanday hisoblanadi?", o: ["Sotuvdan tushum / Jami aktivlar", "Jami aktivlar / Sotuvdan tushum", "Joriy aktivlar / Jami aktivlar", "Sof foyda / Jami aktivlar"] },
+      { q: "Riskka befarq investor qanday tanlov qiladi?", o: ["Faqat kutilgan daromad miqdoriga qarab tanlaydi", "Hech qachon riskli aktivga sarmoya kiritmaydi", "Har doim eng kam riskli bo‘lgan variantni tanlaydi", "Har doim eng ko‘p riskli variantni tanlaydi"] },
+      { q: "Loyiha pul oqimlarini baholashda qaysi xarajat hisobga olinmaydi?", o: ["Ilgari amalga oshirilgan qaytarilmas xarajatlar", "Loyiha natijasida yuzaga keladigan qo‘shimcha xarajatlar", "Aylanma kapitalga qo‘shimcha investitsiyalar", "Loyihada ishlatiladigan resurslarning muqobil qiymati"] },
+      { q: "Moliyani o‘rganish inson uchun qanday foyda beradi?", o: ["Shaxsiy resurslarni oqilona boshqarishga yordam beradi", "Har doim kafolatlangan foyda olishni ta’minlab beradi", "Faqat bank xodimlari uchun foydali bo‘lgan bilim beradi", "Moliyaviy risklarni butunlay yo‘qotishga imkon beradi"] },
+      { q: "Risk transferining uch o‘lchovi qaysi javobda to‘g‘ri ko‘rsatilgan?", o: ["Xedjirlash, sug‘urtalash va diversifikatsiya", "Soliq, subsidiya va import kvotasi tizimlari majmui", "Emissiya, listing va kliring tizimi", "Kredit, depozit va moliyaviy lizing"] },
+      { q: "Tijorat banklarining asosiy faoliyati nimadan iborat?", o: ["Depozit qabul qilish va kredit berish", "Pul emissiyasi va valyuta zaxirasini boshqarish", "Soliqlarni yig‘ish va byudjetga o‘tkazish", "Mahsulot ishlab chiqarish va eksport qilish"] },
+      { q: "Portfelni diversifikatsiyalashdan asosiy maqsad nima?", o: ["Daromadni saqlagan holda riskni kamaytirish", "Aksiyalar sonini kamaytirib, hisobni soddalashtirish", "Barcha mablag‘ni bitta aktivga jamlab, riskni oshirish", "Soliq to‘lovlarini butunlay bekor qilish"] },
+      { q: "Riskni boshqa tomonga o‘tkazishga xizmat qiluvchi asosiy institutlar qaysilar?", o: ["Sug‘urta kompaniyalari va hosilaviy instrumentlar bozori", "Davlat soliq xizmati organlari va bojxona qo‘mitasi tizimi", "Ishlab chiqarish korxonalari va savdo tarmoqlari", "Statistika qo‘mitasi va ilmiy-tadqiqot institutlari"] },
+      { q: "Uy xo‘jaligining moliyalashtirish qaroriga qaysi biri misol bo‘ladi?", o: ["Uy sotib olish uchun ipoteka krediti olishni hal qilish", "Jamg‘armani aksiyalarga joylashtirishni hal qilish", "Oylik daromadning qancha qismini jamg‘arishni hal qilish", "Avtomobilni sug‘urtalash shartnomasini tuzishni hal qilish"] },
+      { q: "Oylik daromad 6 mln so‘m, xarajatlar 5,4 mln so‘m. Daromadning necha foizi jamg‘ariladi?", o: ["10%", "12%", "90%", "6%"] },
+      { q: "Obligatsiya qaysi turdagi moliyaviy instrumentga kiradi?", o: ["Qarz instrumenti", "Ulushli instrument", "Hosilaviy instrument", "Tovar instrumenti"] },
+      { q: "Oilaning aktivlari 500 mln so‘m, majburiyatlari 150 mln so‘m. Oilaning sof boyligi qancha?", o: ["350 mln so‘m", "500 mln so‘m", "650 mln so‘m", "150 mln so‘m"] },
+      { q: "Inson kapitaliga investitsiya qilishga qaysi biri misol bo‘ladi?", o: ["Oliy ta’lim olish va malaka oshirish", "Bo‘sh mablag‘ni bank depoziti hisobiga qo‘yish", "Shaxsiy foydalanish uchun yangi avtomobil olish", "Qimmatbaho zargarlik buyumi sotib olish"] },
+      { q: "Quyidagilardan qaysi biri annuitetga misol bo‘ladi?", o: ["Har oy teng miqdorda to‘lanadigan kredit to‘lovi", "Bir marta to‘lanadigan katta miqdordagi jarima summasi", "Har oy turlicha bo‘ladigan kommunal to‘lovlar", "Yil davomida tasodifiy olingan mukofot pullari"] },
+      { q: "Ta’minlangan obligatsiya nima?", o: ["Muayyan aktiv garovi bilan kafolatlangan obligatsiya", "Aksiyaga albatta almashtiriladigan obligatsiya", "Hech qanday garov va kafolatsiz chiqariladigan obligatsiya", "Foiz to‘lanmaydigan va muddati yo‘q obligatsiya"] },
+      { q: "Asosiy moliyaviy hisobotlar qaysi javobda to‘g‘ri ko‘rsatilgan?", o: ["Balans, moliyaviy natijalar hisoboti, pul oqimlari hisoboti", "Smeta, kalkulyatsiya, inventarizatsiya dalolatnomasi", "Biznes-reja, marketing rejasi, ishlab chiqarish va sotuv rejasi", "Soliq deklaratsiyasi, statistik hisobot, kadrlar hisoboti"] },
+      { q: "Moliyaviy nuqtai nazardan risk nima?", o: ["Odamlar farovonligiga ta’sir qiladigan noaniqlik", "Har qanday holatda albatta zarar ko‘rish holatining yuzaga kelishi", "Faqat ijobiy natijalar bilan bog‘liq noaniqlik", "Kelajakdagi natijalarning to‘liq aniq bo‘lishi"] },
+      { q: "Moliyaviy risklarning asosiy turlari qaysi javobda ko‘rsatilgan?", o: ["Bozor, kredit, likvidlik va valyuta riski", "Ob-havo, transport va logistika riski", "Ishlab chiqarish, ombor va qadoqlash riski", "Kadrlar, reklama va dizayn riski"] },
+      { q: "Hayotiy sikl modeliga ko‘ra inson mehnat faoliyati davrida qanday yo‘l tutadi?", o: ["Daromadining bir qismini pensiya davri uchun jamg‘aradi", "Jamg‘armalarini to‘liq pensiyadan oldin sarflab bo‘ladi", "Daromadining hammasini joriy davrda iste’mol qiladi", "Iste’molini faqat qarz mablag‘lari hisobiga qoplaydi"] },
+      { q: "Pul olinadigan muddat uzaysa, kelajakdagi summaning joriy qiymati qanday o‘zgaradi?", o: ["Kamayadi", "Oshadi", "Ikki baravar oshadi", "O‘zgarmaydi"] },
+      { q: "O‘xshash kompaniyalarning o‘rtacha P/E koeffitsienti 10 ga teng. Kompaniyaning bir aksiyaga to‘g‘ri keladigan foydasi 5 000 so‘m. Aksiya qiymati taxminan qancha?", o: ["50 000 so‘m", "15 000 so‘m", "2 000 so‘m", "5 000 so‘m"] },
+      { q: "Kupon to‘lovi nima?", o: ["Obligatsiya bo‘yicha davriy foiz to‘lovi", "Fond birjasiga to‘lanadigan yillik a’zolik badali", "Opsion sotib olish uchun to‘lanadigan mukofot", "Aksiya bo‘yicha bir martalik dividend to‘lovi"] },
+      { q: "Firma hayot davrining dastlabki bosqichida asosiy moliyalashtirish manbai qaysi?", o: ["Ta’sischilar mablag‘i va venchur kapital", "Ommaviy korporativ obligatsiyalar emissiyasi", "To‘plangan taqsimlanmagan foydaning katta zaxirasi", "Fond birjasida aksiyalarni ilk joylashtirish"] },
+      { q: "Pul bozorining kapital bozoridan asosiy farqi nimada?", o: ["Pul bozorida bir yilgacha muddatli instrumentlar muomalada bo‘ladi", "Pul bozorida faqat davlat obligatsiyalari muomalada bo‘ladi", "Pul bozorida bir yildan ortiq muddatli instrumentlar muomalada bo‘ladi", "Pul bozorida faqat oddiy aksiyalar bilan savdo qilinadi"] },
+      { q: "Uy sotib olish yoki ijaraga olish qarorini baholashda nima taqqoslanadi?", o: ["Ikki variant xarajatlarining joriy qiymati", "Ikki variant nominal xarajatlari yig‘indisi", "Ikki variantdagi uy maydonining hajmi", "Ikki variantning birinchi oydagi to‘lovi"] },
+      { q: "Moliyaviy tizimning risklarni boshqarish funksiyasiga qaysi holat misol bo‘ladi?", o: ["Fuqaroning uyini yong‘indan sug‘urtalashi", "Do‘konda karta orqali to‘lov qilish", "Birja kotirovkalarini kuzatib borish", "Talabaning o‘qish uchun ta’lim krediti olishi"] },
+      { q: "Nominal foiz stavkasi 14%, kutilayotgan inflyatsiya 9%. Taqribiy real foiz stavkasi qancha?", o: ["5%", "9%", "23%", "14%"] },
+      { q: "Quyidagilardan qaysi biri uy xo‘jaligining eng likvid aktiviga misol bo‘ladi?", o: ["Bank kartasidagi pul mablag‘i", "Qishloqdagi hovli-joy", "Shahar tashqarisidagi yer uchastkasi", "Uzoq muddatli pensiya jamg‘armasi"] },
+      { q: "Shaxsiy byudjet tuzishning asosiy maqsadi nima?", o: ["Daromad va xarajatlarni rejalashtirib nazorat qilish", "Soliq to‘lovlarini butunlay yo‘qotishga erishish", "Barcha daromadni darhol sarflab yuborishga erishish", "Kredit olishni har oy majburiy qilib qo‘yishga erishish"] },
+      { q: "Aksiyalarni qayta sotib olish (buyback) nima?", o: ["Kompaniyaning o‘z aksiyalarini bozordan sotib olishi", "Kompaniyaning boshqa firma aksiyalarini sotib olishi", "Kompaniyaning yangi aksiyalarini bozorga chiqarishi", "Aksiyadorlarga qo‘shimcha aksiyalar bepul berilishi"] },
+      { q: "Portfel deganda nima tushuniladi?", o: ["Investorga tegishli turli moliyaviy aktivlar majmui", "Bankning bir kunlik kassa operatsiyalari hisoboti", "Kompaniya xodimlarining ro‘yxati va ularning lavozimlari", "Davlat byudjetining yillik daromadlar rejasi"] },
+      { q: "NPV musbat bo‘lgan loyiha amalga oshirilsa, kompaniya qiymatiga qanday ta’sir qiladi?", o: ["Kompaniya qiymati oshadi", "Kompaniya qiymati nolga tushadi", "Kompaniya qiymati kamayadi", "Kompaniya qiymati o‘zgarmaydi"] },
+      { q: "Solishtirma usulda kompaniya qiymatini baholashda eng ko‘p qo‘llaniladigan multiplikator qaysi?", o: ["Narx/foyda (P/E) koeffitsienti", "Foizlarni qoplash (ICR) koeffitsienti", "Joriy likvidlik (CR) koeffitsienti", "Aktivlar aylanuvchanligi (TAT) koeffitsienti"] },
+      { q: "Agentlik xarajatlarini kamaytirishning usullaridan biri qaysi?", o: ["Menejerlar mukofotini aksiya narxi bilan bog‘lash", "Moliyaviy hisobotlarni ommaga oshkor qilmaslik", "Aksiyadorlarni boshqaruvdan butunlay chetlatish", "Menejerlar ish haqini qat’iy belgilab, o‘zgartirmaslik"] },
+      { q: "Kapital qiymati nima?", o: ["Investorlar firma mablag‘lari uchun talab qiladigan daromad darajasi", "Firma asosiy vositalarining buxgalteriya balansidagi qiymati", "Firma oddiy aksiyalarining fond birjasidagi joriy narxi", "Firma ustav kapitalining davlat ro‘yxatidan o‘tgan nominal qiymati summasi"] },
+      { q: "Yakka tartibdagi tadbirkorlikning asosiy kamchiligi nimada?", o: ["Egasining cheksiz javobgarligida", "Egasining cheklangan javobgarligida", "Ro‘yxatdan o‘tishning murakkabligida", "Foydaga ikki marta soliq solinishida"] },
+      { q: "Bir xil risk darajasida oqilona investor qaysi portfelni tanlaydi?", o: ["Kutilgan daromadi yuqoriroq portfelni", "Tarkibi murakkabroq bo‘lgan portfelni", "Kutilgan daromadi pastroq portfelni", "Tarkibidagi aksiyalar soni kamroq portfelni"] },
+      { q: "Investitsiya 600 mln so‘m, yillik sof pul oqimi 200 mln so‘m. Oddiy qoplanish muddati qancha?", o: ["3 yil", "2 yil", "6 yil", "4 yil"] },
+      { q: "Aktivlar rentabelligi (ROA) qanday hisoblanadi?", o: ["Sof foyda / Jami aktivlar", "Sotuvdan tushum / Sof foyda", "Jami aktivlar / Xususiy kapital", "Sof foyda / Xususiy kapital"] },
+      { q: "IPO nima?", o: ["Kompaniya aksiyalarining ilk bor ommaga taklif etilishi", "Kompaniyaning obligatsiyalarni muddatidan oldin qoplashi", "Kompaniyaning boshqa kompaniya bilan qo‘shilishi", "Kompaniyaning o‘z aksiyalarini qayta sotib olishi"] },
+      { q: "Foiz stavkalarining muddatli tuzilmasi nimani ifodalaydi?", o: ["Bir xil riskli qarzlar bo‘yicha stavkalarning muddatga bog‘liqligini", "Foiz stavkalarining tijorat banklari bo‘yicha taqsimlanishini", "Foiz stavkalarining mamlakatlar bo‘yicha taqsimlanishini", "Turli riskli qarzlar bo‘yicha stavkalarning kredit reytingiga bog‘liqligini"] },
+      { q: "Quyidagilardan qaysi biri moliyaviy vositachi hisoblanmaydi?", o: ["Avtomobil ishlab chiqaruvchi zavod", "Sug‘urta kompaniyasi", "Investitsiya fondi va pensiya jamg‘armasi", "Tijorat banki"] },
+      { q: "Diskont stavkasi oshsa, kelajakdagi pul oqimining joriy qiymati qanday o‘zgaradi?", o: ["Kamayadi", "O‘zgarmaydi", "Oshadi", "Ikki baravar oshadi"] },
+      { q: "Funksional yondashuvga ko‘ra moliyaviy tizim nechta asosiy funksiyani bajaradi?", o: ["6 ta", "8 ta", "3 ta", "4 ta"] },
+      { q: "Quyidagilardan qaysi biri agentlik xarajatlariga misol bo‘ladi?", o: ["Menejerlar faoliyatini tekshirish uchun audit xarajatlari", "Xomashyo sotib olish uchun yetkazib beruvchiga to‘lovlar", "Ishlab chiqarish uskunasini ta’mirlash uchun sarflangan mablag‘", "Mahsulotni mijozlarga yetkazib berish transport xarajatlari"] },
+      { q: "Kredit tanlashda qaysi ko‘rsatkichni taqqoslash eng muhim?", o: ["Kreditning to‘liq qiymati va foiz stavkasini", "Bank logotipi va plastik kartasining rangini", "Bankda ishlaydigan xodimlarning umumiy sonini", "Bank bosh ofisining shahardagi joylashuvini"] },
+      { q: "Joriy qiymat formulasi qaysi?", o: ["PV = FV / (1 + i)^n", "PV = FV / (1 − i)^n", "PV = FV × (1 − i × n)", "PV = FV × (1 + i)^n"] },
+      { q: "Investor mablag‘ini aksiya, obligatsiya va depozitlar o‘rtasida taqsimlashi nima deb ataladi?", o: ["Aktivlarni taqsimlash", "Dividend siyosatini yuritish", "Kapital byudjetlashtirish", "Moliyaviy prognozlash"] },
+      { q: "Moliyaviy qarorlarni boshqa resurs taqsimlash qarorlaridan ajratib turuvchi xususiyat qaysi?", o: ["Xarajat va naflar vaqt bo‘yicha taqsimlangan va noaniq bo‘ladi", "Xarajat va naflar bir vaqtda yuzaga keladi va aniq bo‘ladi", "Qarorlar faqat davlat tomonidan qabul qilinadi va majburiy bo‘ladi", "Qarorlar faqat naqd pul bilan bog‘liq va qisqa muddatli bo‘ladi"] },
+      { q: "Kelishuv (trade-off) nazariyasiga ko‘ra optimal qarz darajasi qanday aniqlanadi?", o: ["Soliq qalqoni va bankrotlik xarajatlarini muvozanatlash orqali", "Qarz va xususiy kapital ulushini doim teng saqlash orqali", "Qarzdan voz kechib, faqat yangi aksiyalar chiqarish orqali", "Qarz ulushini iloji boricha maksimal darajaga yetkazish orqali"] },
+      { q: "Oddiy aksiya egasiga qanday huquq beradi?", o: ["Kompaniya mulkiga egalik va qoldiq daromadga da’vo qilish", "Belgilangan muddatda qat’iy foiz daromadi olishning to‘liq kafolati", "Belgilangan narxda tovar sotib olish majburiyati", "Kompaniya tugatilganda birinchi navbatda to‘lov olish"] },
+      { q: "Kompaniya etuklik bosqichida asosan qaysi manbalardan moliyalashtiriladi?", o: ["Taqsimlanmagan foyda va obligatsiyalar", "Faqat ta’sischilarning shaxsiy mablag‘lari", "Faqat biznes farishtalar va venchur fondlar", "Faqat qarindoshlardan olingan qarz mablag‘lari"] },
+      { q: "1 / (1 + i)^n ifodasi qanday ataladi?", o: ["Diskontlash koeffitsienti", "Aktivlar aylanuvchanligi koeffitsienti", "Kelajakdagi qiymat koeffitsienti", "Joriy likvidlik koeffitsienti"] },
+      { q: "Ikki aktivning kutilgan daromadi teng, standart chetlanishi 10% va 20%. Riskdan qochuvchi investor qaysi birini tanlaydi?", o: ["Standart chetlanishi 10% bo‘lgan aktivni", "Ikkala aktivdan ham voz kechadi", "Standart chetlanishi 20% bo‘lgan aktivni", "Ikkala aktivga teng ulushda sarmoya kiritadi"] },
+      { q: "Firma moliyasining uchta asosiy sohasi to‘g‘ri ko‘rsatilgan javobni belgilang?", o: ["Kapital byudjetlashtirish, kapital tuzilmasi, aylanma kapital", "Sotuv rejasi, ta’minot zanjiri, logistika xizmatlarini boshqarish", "Marketing tadqiqoti, ishlab chiqarishni rejalash, kadrlar siyosati", "Soliq hisobi, buxgalteriya hisobi, statistik hisobotlarni tuzish"] },
+      { q: "Mulkchilik va nazoratning ajralishi nimani anglatadi?", o: ["Aksiyadorlar egalik qiladi, professional menejerlar boshqaradi", "Menejerlar egalik qiladi, aksiyadorlar kundalik ishni boshqaradi", "Kreditorlar egalik qiladi, xodimlar kompaniyani boshqaradi", "Davlat egalik qiladi, xususiy sektor kompaniyani boshqaradi"] },
+      { q: "Spot foiz stavkasi nima?", o: ["Bugun tuzilgan bitim bo‘yicha muayyan muddatga belgilangan stavka", "Markaziy bank tomonidan belgilanadigan qayta moliyalash stavkasi", "Kelajakda tuziladigan bitim uchun oldindan kelishib olingan stavka", "Banklararo bozordagi bir kunlik kreditlarning o‘rtacha stavkasi"] },
+      { q: "WACC nimani ifodalaydi?", o: ["Firma barcha moliyalashtirish manbalarining o‘rtacha qiymatini", "Firma faqat bank kreditlari bo‘yicha to‘laydigan foiz stavkasini", "Firma yillik sof foydasining jami aktivlarga bo‘lgan nisbatini", "Firma aksiyalarining fond birjasidagi o‘rtacha bozor narxini"] },
+      { q: "Kompaniya tugatilganda qaysi investorlarning da’vosi eng oxirgi navbatda qondiriladi?", o: ["Oddiy aksiyadorlar", "Obligatsiya egalari", "Ta’minlangan kreditorlar", "Imtiyozli aksiyadorlar"] },
+      { q: "Firmada qarz ulushi haddan tashqari oshib ketsa, nima yuz beradi?", o: ["Bankrotlik ehtimoli ortadi", "Aksiyadorlar riski kamayadi", "Bankrotlik ehtimoli yo‘qoladi", "Foiz to‘lovlari bekor qilinadi"] },
+      { q: "Investitsiya fondi nima?", o: ["Ko‘plab investorlar mablag‘ini birgalikda boshqaruvchi institut", "Faqat qishloq xo‘jaligi mahsulotlari bilan savdo qiluvchi firma", "Faqat davlat obligatsiyalarini chiqaruvchi vazirlik bo‘limi", "Aholidan soliq yig‘ish bilan shug‘ullanuvchi davlat organi"] },
+      { q: "Risk boshqaruvi jarayonining oxirgi bosqichi qaysi?", o: ["Natijalarni qayta ko‘rib chiqish", "Riskni miqdoriy jihatdan baholash", "Riskni aniqlash va ro‘yxatga olish", "Risk boshqaruvi usulini tanlash"] },
+      { q: "3 000 000 so‘m yillik 10% murakkab foiz bilan 2 yilga qo‘yilsa, muddat oxirida qancha bo‘ladi?", o: ["3 630 000 so‘m", "3 600 000 so‘m", "3 300 000 so‘m", "3 663 000 so‘m"] },
+      { q: "Investor portfelga 1 000 000 so‘m kiritib, yil oxirida 1 100 000 so‘m oldi. Portfel daromadliligi qancha?", o: ["10%", "1%", "11%", "100%"] },
+      { q: "Taqsimlanmagan foyda nima?", o: ["Dividend to‘langandan keyin kompaniyada qolgan foyda", "Kreditorlarga foiz sifatida to‘langan foyda qismi", "Davlat byudjetiga foyda solig‘i sifatida o‘tkazilgan qism", "Aksiyadorlarga dividend sifatida to‘langan foyda"] },
+      { q: "Kompaniyaning bozor kapitalizatsiyasi qanday hisoblanadi?", o: ["Aksiya bozor narxi × muomaladagi aksiyalar soni", "Sof foyda × muomaladagi aksiyalar soni", "Aksiya nominal qiymati × e’lon qilingan aksiyalar soni", "Aksiya bozor narxi / muomaladagi aksiyalar soni"] },
+      { q: "Portfeldagi turli aktivlar soni ortishi bilan portfel riski odatda qanday o‘zgaradi?", o: ["Kamayib boradi", "Ikki baravar oshadi", "O‘zgarmay qoladi", "Oshib boradi"] },
+      { q: "Hayotiy sikl gipotezasiga ko‘ra uy xo‘jaliklari nimaga intiladi?", o: ["Hayot davomida iste’mol darajasini barqaror saqlashga", "Ish davrida iste’molni iloji boricha maksimal darajaga ko‘tarishga", "Har yili iste’molni daromadga aynan tenglashtirishga", "Pensiya davrida iste’molni keskin oshirishga"] },
+      { q: "Forward foiz stavkasi nima?", o: ["Kelajakdagi davr uchun bugun kelishiladigan foiz stavkasi", "Markaziy bank tomonidan belgilanadigan asosiy foiz stavkasi", "Inflyatsiya ta’siri chiqarib tashlangan real foiz stavkasi turi", "Bugun tuzilgan bitim bo‘yicha amaldagi joriy foiz stavkasi"] },
+      { q: "Investitsiya 1 200 mln so‘m, yillik sof pul oqimi 300 mln so‘m. Oddiy qoplanish muddati qancha?", o: ["4 yil", "5 yil", "6 yil", "3 yil"] },
+      { q: "Opsion nima?", o: ["Aktivni belgilangan narxda sotib olish yoki sotish huquqini beruvchi shartnoma", "Kompaniya ustav kapitalidagi ulushni tasdiqlovchi qimmatli qog‘oz", "Aktivni belgilangan narxda sotib olish yoki sotish majburiyatini yuklovchi shartnoma", "Qarz oluvchining qarzni qaytarish majburiyatini tasdiqlovchi hujjat"] },
+      { q: "Moliyaviy aktivlarning asosiy turlari qaysi javobda to‘g‘ri ko‘rsatilgan?", o: ["Qarz instrumentlari, ulushli instrumentlar va hosilaviy instrumentlar", "Ishlab chiqarish vositalari, mehnat resurslari va tabiiy resurslar", "Debitorlik qarzlari, kreditorlik qarzlari va soliq majburiyatlari", "Asosiy vositalar, nomoddiy aktivlar va tovar-moddiy zaxiralar majmuasi"] },
+      { q: "Risk va daromad o‘rtasidagi bog‘liqlik tamoyili nimani bildiradi?", o: ["Yuqoriroq kutilgan daromad odatda yuqoriroq risk bilan birga keladi", "Yuqoriroq kutilgan daromad odatda pastroq risk bilan birga keladigan holat", "Risk darajasi kutilgan daromadga hech qanday ta’sir qilmaydi", "Risksiz aktivlar eng yuqori kutilgan daromadni ta’minlaydi"] },
+      { q: "Kompaniyaning sof foydasi 200 mln so‘m, xususiy kapitali 1 000 mln so‘m. ROE qancha?", o: ["20%", "50%", "5%", "2%"] },
+      { q: "«Biznes farishta» deganda kim tushuniladi?", o: ["Yangi biznesga o‘z mablag‘ini kirituvchi xususiy investor", "Kompaniya mahsulotlarini reklama qiluvchi mashhur shaxs", "Bank nomidan kredit beruvchi kredit bo‘limi xodimi", "Kompaniya faoliyatini tekshiruvchi davlat soliq inspektori"] },
+      { q: "Korxona egalari va uni boshqaruvchilar alohida shaxslar bo‘lsa, qanday muammo yuzaga kelishi mumkin?", o: ["Agentlik muammosi", "Likvidlik muammosi", "Ishsizlik muammosi", "Inflyatsiya muammosi"] },
+      { q: "Nominal stavka 16%, inflyatsiya 10%. Taqribiy real foiz stavkasi qancha?", o: ["6%", "10%", "16%", "26%"] },
+      { q: "Kutilmalar nazariyasiga ko‘ra uzoq muddatli foiz stavkasi nimaga bog‘liq?", o: ["Kutilayotgan qisqa muddatli stavkalarga", "Faqat joriy yildagi inflyatsiya darajasiga", "Hech qanday omilga bog‘liq emas", "Faqat Markaziy bank qaroriga"] },
+      { q: "500 000 so‘m yillik 20% murakkab foiz bilan 2 yilga qo‘yilsa, muddat oxirida qancha bo‘ladi?", o: ["720 000 so‘m", "600 000 so‘m", "700 000 so‘m", "740 000 so‘m"] },
+      { q: "Biznesni tashkil etishning asosiy shakllari qaysi javobda to‘g‘ri ko‘rsatilgan?", o: ["Yakka tadbirkorlik, shirkat, korporatsiya", "Vazirlik, qo‘mita, agentlik", "Tijorat banki, fond birjasi, sug‘urta kompaniyasi", "Filial, vakolatxona, bo‘linma"] },
+      { q: "Investor portfel tuzishda qaysi ikki asosiy ko‘rsatkichni taqqoslaydi?", o: ["Kutilgan daromad va risk", "Valyuta kursi va eksport hajmi", "Aksiyalar soni va nominal qiymati", "Soliq stavkasi va inflyatsiya darajasi"] },
+      { q: "Zararni o‘z mablag‘lari hisobidan qoplashni rejalashtirish riskni boshqarishning qaysi usuliga kiradi?", o: ["Riskni o‘z zimmasida saqlab qolish", "Riskli faoliyatdan butunlay qochish", "Riskni diversifikatsiyalash", "Riskni sug‘urtachiga o‘tkazish"] },
+      { q: "Resurslarni vaqt va makon bo‘yicha o‘tkazish funksiyasiga qaysi holat misol bo‘ladi?", o: ["Talabaning o‘qish uchun ta’lim kreditini olishi", "Do‘kondagi xaridni plastik karta orqali to‘lash", "Birja kotirovkalarini muntazam kuzatib borish", "Fuqaroning o‘z avtomobilini sug‘urtalashi"] },
+      { q: "Firmaning kapital tuzilmasi bo‘yicha qarori nimani hal qiladi?", o: ["Faoliyatni qaysi manbalardan moliyalashtirishni", "Qaysi turdagi mahsulotlarni ko‘proq ishlab chiqarishni", "Xodimlarga qancha miqdorda ish haqi to‘lashni", "Mahsulotlarni qaysi bozorlarda sotib borishni"] },
+      { q: "Bozor foiz stavkasi va obligatsiya narxi o‘rtasida qanday bog‘liqlik mavjud?", o: ["Foiz stavkasi oshsa, obligatsiya narxi pasayadi", "Foiz stavkasi obligatsiya narxiga ta’sir qilmaydi", "Foiz stavkasi oshsa, obligatsiya narxi oshadi", "Foiz stavkasi pasaysa, obligatsiya narxi pasayadi"] },
+      { q: "Instrumentlar muddatiga ko‘ra moliyaviy bozorlar qaysi turlarga bo‘linadi?", o: ["Pul bozori va kapital bozori", "Ulgurji bozor va chakana bozor", "Ichki bozor va mahalliy bozor", "Tovar bozori va mehnat bozori"] },
+      { q: "Kapitalning o‘rtacha tortilgan qiymati (WACC) formulasi qaysi?", o: ["(E/V) × Re + (D/V) × Rd × (1 − T)", "(E/V) × Rd + (D/V) × Re × (1 − T)", "(E/V) × Re + (D/V) × Rd × (1 + T)", "(E/V) × Re − (D/V) × Rd × (1 − T)"] },
+      { q: "Sug‘urta kompaniyasining asosiy daromad manbai nima?", o: ["Sug‘urtalanuvchilar to‘laydigan sug‘urta mukofotlari", "Aholidan yig‘iladigan majburiy soliq to‘lovlari", "Davlat byudjetidan ajratiladigan doimiy subsidiyalar", "Markaziy bank tomonidan beriladigan imtiyozli kreditlar"] },
+      { q: "Xedjirlash nima?", o: ["Potensial zarardan qutulish uchun potensial foydadan voz kechish", "Mablag‘ni ko‘plab riskli aktivlar o‘rtasida taqsimlash", "Mukofot to‘lab, kelgusida zararni qoplash huquqiga ega bo‘lish holati", "Riskli faoliyat turidan butunlay voz kechish"] },
+      { q: "Pulning vaqt qiymati tamoyili nimani anglatadi?", o: ["Bugungi bir so‘m kelajakdagi bir so‘mdan qimmatroq ekanini", "Bugungi bir so‘m kelajakdagi bir so‘mga doim teng ekanini", "Kelajakdagi bir so‘m bugungi bir so‘mdan qimmatroq ekanini", "Pul qiymati vaqtga emas, faqat soliqqa bog‘liq ekanini"] },
+      { q: "O‘zgaruvchan stavkali kreditda foiz stavkasi o‘zgarishi riski kimning zimmasida bo‘ladi?", o: ["Qarz oluvchining", "Davlat byudjetining", "Markaziy bankning", "Bankning"] },
+      { q: "Murakkab foiz bo‘yicha kelajakdagi qiymat formulasi qaysi?", o: ["FV = PV × (1 + i)^n", "FV = PV / (1 + i)^n", "FV = PV × (1 − i)^n", "FV = PV × (1 + i × n)"] },
+      { q: "Aktiv 40% ehtimol bilan 30%, 60% ehtimol bilan 10% daromad keltiradi. Kutilgan daromad qancha?", o: ["18%", "20%", "40%", "15%"] },
+      { q: "Ipoteka krediti nima?", o: ["Ko‘chmas mulk garovi ostida beriladigan uzoq muddatli kredit", "Talabalarga beriladigan qaytarilmaydigan ta’lim granti", "Sug‘urta hodisasi yuz berganda to‘lanadigan kompensatsiya", "Kafilsiz beriladigan qisqa muddatli iste’mol kreditining bir turi"] },
+      { q: "Oliy ta’lim olishga sarflanadigan mablag‘ni investitsiya sifatida qanday baholash mumkin?", o: ["Qo‘shimcha daromadlar joriy qiymatini ta’lim xarajatlari bilan taqqoslab", "Ta’lim muassasasi reytingini boshqa muassasalar bilan taqqoslab", "Ta’lim xarajatlarini joriy yildagi o‘rtacha ish haqi miqdori bilan taqqoslab", "O‘qish muddatini boshqa mutaxassisliklar muddati bilan taqqoslab"] },
+      { q: "Direktorlar kengashining asosiy vazifasi nima?", o: ["Aksiyadorlar nomidan menejerlar faoliyatini nazorat qilish", "Kompaniya mahsulotlarining sotuv narxini belgilash", "Kompaniya xodimlariga ish haqini hisoblab berish", "Kompaniyaning kundalik ishlab chiqarish jarayonini boshqarish"] },
+      { q: "Mablag‘larni birlashtirish va ulushlarga bo‘lish funksiyasiga qaysi holat misol bo‘ladi?", o: ["Investitsiya fondi ko‘plab investorlar mablag‘ini jamlashi", "Fuqaroning o‘z uyini yong‘indan sug‘urtalashi", "Xaridorning do‘konda plastik karta orqali naqdsiz to‘lov qilishi", "Talabaning o‘qish uchun tijorat bankidan kredit olishi"] },
+      { q: "Ilgari chiqarilgan qimmatli qog‘ozlar investorlar o‘rtasida qayta sotiladigan bozor qanday ataladi?", o: ["Ikkilamchi bozor", "Ishchi kuchi bozori", "Birlamchi bozor", "Kredit bozori"] },
+      { q: "Moliya nazariyasida moliyaviy qarorlar qabul qiluvchi asosiy sub’ektlar qaysilar?", o: ["Uy xo‘jaliklari, firmalar va davlat", "Faqat tijorat banklari va fond birjalari", "Faqat xorijiy investorlar va fondlar", "Faqat davlat organlari va vazirliklar"] },
+      { q: "Ehtiyotkor investor portfelida qaysi aktivlar ulushi yuqori bo‘ladi?", o: ["Davlat obligatsiyalari va depozitlar", "Kriptovalyutalar va fyuchers shartnomalari", "Venchur loyihalardagi ulushlar", "Yangi kompaniyalar aksiyalari"] },
+      { q: "Diskontlangan pul oqimlari usulida kompaniya qiymati qanday aniqlanadi?", o: ["Kutilayotgan erkin pul oqimlarining joriy qiymati yig‘indisi", "Ustav kapitali va zaxira kapitalining yig‘indisi", "Kompaniya aktivlarining boshlang‘ich sotib olish qiymati yig‘indisi", "O‘tgan yillardagi sof foydalarning oddiy yig‘indisi"] },
+      { q: "Quyidagi aktivlardan qaysi biri odatda yuqoriroq risk va yuqoriroq kutilgan daromadga ega?", o: ["Kompaniya aksiyalari", "Davlat obligatsiyalari", "Bank muddatli depozitlari", "Qisqa muddatli xazina veksellari"] },
+      { q: "Moliyaviy leverej oshishi aksiyadorlarga qanday ta’sir qiladi?", o: ["Aksiyadorlar riski va talab qiladigan daromadi oshadi", "Aksiyadorlar riskiga hech qanday ta’sir ko‘rsatmaydi", "Aksiyadorlar riski va talab qiladigan daromadi kamayadi", "Faqat kreditorlar riski oshadi, aksiyadorlarniki o‘zgarmaydi"] },
+      { q: "Konvertatsiya qilinadigan obligatsiya nima?", o: ["Belgilangan shartlarda oddiy aksiyaga almashtirilishi mumkin bo‘lgan obligatsiya", "Belgilangan shartlarda boshqa valyutaga almashtirilishi mumkin bo‘lgan obligatsiya", "Muddatsiz bo‘lib, asosiy qarzi hech qachon qaytarilmaydigan obligatsiya", "Foiz to‘lanmaydigan va nominaldan chegirma bilan sotiladigan obligatsiya"] },
+      { q: "Sof foyda marjasi qanday hisoblanadi?", o: ["Sof foyda / Sotuvdan tushum", "Yalpi foyda / Jami aktivlar", "Sotuvdan tushum / Sof foyda", "Sof foyda / Joriy majburiyatlar"] },
+      { q: "Obligatsiya muddati va foiz stavkasi riski o‘rtasida qanday bog‘liqlik bor?", o: ["Muddati uzoqroq obligatsiya narxi foiz o‘zgarishiga sezgirroq", "Muddati qisqaroq obligatsiya narxi foiz o‘zgarishiga sezgirroq", "Foiz o‘zgarishiga faqat aksiyalar narxi sezgir bo‘ladi", "Obligatsiya muddati foiz stavkasi riskiga ta’sir qilmaydi"] },
+      { q: "Mobil ilova orqali kommunal to‘lovni amalga oshirish moliyaviy tizimning qaysi funksiyasiga mos keladi?", o: ["To‘lovlarni amalga oshirish funksiyasi", "Axborot bilan ta’minlash funksiyasi", "Rag‘batlantirish muammolarini hal etish funksiyasi", "Riskni boshqarish funksiyasi"] },
+      { q: "Riskka moyil investor qanday tanlov qiladi?", o: ["Kutilgan daromad teng bo‘lsa ham riskliroq variantni afzal ko‘radi", "Faqat risksiz aktivlarga sarmoya kiritishni afzal ko‘radi va boshqasini tanlamaydi", "Risk va daromadga umuman e’tibor bermasdan tasodifiy tanlov qiladi", "Kutilgan daromad teng bo‘lsa, doim kamroq riskli variantni tanlaydi"] },
+      { q: "Standart chetlanish riskning qaysi jihatini o‘lchaydi?", o: ["Daromadlarning o‘rtacha qiymat atrofida tarqoqligini", "Aktiv bozor narxining nominal qiymatdan farqini", "Daromadlarning yillik o‘rtacha o‘sish sur’ati darajasini", "Aktiv bo‘yicha to‘lanadigan dividendlar hajmini"] },
+      { q: "Qaysi holat «xarajat bugun, foyda kelajakda» tamoyiliga misol bo‘ladi?", o: ["Bugun o‘qishga pul to‘lab, kelajakda yuqoriroq maosh olish", "Bugun ish haqi olib, uni shu kunning o‘zida sarflab yuborish", "Bugun sovg‘a sotib olib, uni darhol do‘stiga berib yuborish", "Bugun non sotib olib, uni shu zahoti iste’mol qilib bo‘lish"] },
+      { q: "Korporatsiya shaklining asosiy afzalligi nimada?", o: ["Egalarining cheklangan javobgarligida", "Ulushni boshqaga o‘tkazish taqiqlanganida", "Egalarining cheksiz javobgarligida", "Foydaga faqat bir marta soliq solinishida"] },
+      { q: "Importyor firma dollar kursi oshishidan zarar ko‘rishi mumkin. Bu qaysi risk turiga kiradi?", o: ["Valyuta riski", "Kredit riski", "Likvidlik riski", "Operatsion riski"] },
+      { q: "Qo‘shilish va sotib olishlarning asosiy iqtisodiy sababi nima?", o: ["Sinergiya samarasiga erishish", "Soliq hisobotlarini murakkablashtirish", "Aksiyadorlar sonini qisqartirish", "Xodimlar ish haqini oshirib berish"] },
+      { q: "Quyidagilardan qaysi biri moliyaviy bozorda mablag‘ga talab bildiruvchiga misol bo‘ladi?", o: ["Investitsiya loyihasi uchun kredit olayotgan firma", "Davlat obligatsiyasini sotib olayotgan nafaqadagi pensioner", "Bankka muddatli depozit qo‘yayotgan fuqaro", "Investitsiya fondiga pul kiritayotgan oila a’zosi"] },
+      { q: "Dividend nima?", o: ["Kompaniya foydasining aksiyadorlarga taqsimlanadigan qismi", "Kompaniyaning davlat byudjetiga to‘laydigan yillik foyda solig‘i", "Kompaniya xodimlariga beriladigan yillik mukofot puli", "Kompaniya qarzi bo‘yicha kreditorlarga to‘lanadigan foiz"] },
+      { q: "Kapital aktivlarini baholash modeli (CAPM) formulasi qaysi?", o: ["E(Ri) = Rf + β × (Rm − Rf)", "E(Ri) = Rm + β × (Rf − Rm)", "E(Ri) = Rf × β + Rm", "E(Ri) = β × (Rm + Rf)"] },
+      { q: "Sof joriy qiymat (NPV) qoidasiga ko‘ra investitsiya loyihasi qachon qabul qilinadi?", o: ["Sof joriy qiymat musbat bo‘lsa", "Sof joriy qiymat manfiy bo‘lsa", "Dastlabki investitsiya nolga teng bo‘lsa", "Ichki daromadlilik stavkasi nolga teng bo‘lsa"] },
+      { q: "Ichki moliyalashtirishning afzalligi nimada?", o: ["Emissiya va foiz xarajatlari talab qilinmaydi", "Firma soliq to‘lashdan butunlay ozod bo‘ladi", "Firma mablag‘lari hech qachon tugamaydi", "Aksiyadorlar dividendni har doim ikki baravar oladi"] },
+      { q: "Portfeldagi aktivlar soni 1 tadan 20 taga oshirilsa, odatda qaysi risk kamayadi?", o: ["Tizimsiz risk", "Bozor riski", "Inflyatsiya riski", "Tizimli risk"] },
+      { q: "O‘sish bosqichidagi kompaniya katta kapitalni ko‘pincha qaysi yo‘l bilan jalb qiladi?", o: ["Aksiyalarni birjada ommaviy joylashtirish orqali", "Faqat ta’sischilarning cho‘ntak mablag‘lari orqali", "Barcha aktivlarini sotib, faoliyatni to‘xtatish orqali", "Xodimlarning ish haqini to‘lamay qo‘yish orqali"] },
+      { q: "IRR mezoniga ko‘ra investitsiya loyihasi qachon qabul qilinadi?", o: ["IRR kapital qiymatidan yuqori bo‘lsa", "IRR kapital qiymatidan past bo‘lsa", "IRR nolga teng bo‘lsa", "IRR inflyatsiya darajasiga teng bo‘lsa"] },
+      { q: "Ma’naviy xavf (moral hazard) nima?", o: ["Sug‘urtalangan tomonning ehtiyotkorligi pasayib, risk ortishi", "Riskli mijozlarning sug‘urtaga ko‘proq murojaat qilishi", "Menejerlarning aksiyadorlar manfaatiga zid ravishda harakat qilishi", "Bozorda narxlarning keskin va kutilmagan o‘zgarishi"] },
+      { q: "Quyidagilardan qaysi biri firmaning moliyaviy qaroriga misol bo‘ladi?", o: ["Yangi zavod qurish uchun obligatsiya chiqarish", "Xodimlar uchun ish kiyimi dizaynini tanlash", "Ofisdagi mebellar joylashuvini o‘zgartirish", "Mahsulot qadoqlash qutisining rangini o‘zgartirish"] },
+      { q: "Hayotiy sikl modeliga ko‘ra pensiya davridagi iste’mol asosan nima hisobidan moliyalashtiriladi?", o: ["Ish davrida to‘plangan jamg‘armalar hisobidan", "Bir martalik lotereya yutuqlari va sovg‘alar hisobidan", "Yangi olingan iste’mol kreditlari hisobidan", "Har yili oshib boradigan ish haqi hisobidan"] },
+      { q: "Kompaniyaning sof foydasi 500 mln so‘m, dividend to‘lash koeffitsienti 40%. Dividendlarga qancha mablag‘ yo‘naltiriladi?", o: ["200 mln so‘m", "125 mln so‘m", "40 mln so‘m", "300 mln so‘m"] },
+      { q: "Quyidagilardan qaysi biri uy xo‘jaligi balansidagi aktivga misol bo‘ladi?", o: ["Egalikdagi kvartira va bank depoziti", "Kommunal to‘lov qarzi va ijara qarzi", "Ipoteka krediti va iste’mol krediti", "Kredit karta qarzi va soliq qarzi"] },
+      { q: "Dividend qanday shakllarda to‘lanishi mumkin?", o: ["Naqd pul yoki qo‘shimcha aksiyalar shaklida", "Faqat kompaniya obligatsiyalari shaklida", "Faqat ish haqiga qo‘shimcha ustama shaklida", "Faqat kompaniya mahsulotlari shaklida"] },
+      { q: "Agentlik muammosi nima?", o: ["Menejerlar va aksiyadorlar manfaatlari o‘rtasidagi ziddiyat", "Ishlab chiqarish quvvatlari yetishmasligi muammosi", "Soliq stavkalarining oshirilishi natijasidagi muammo", "Firmaning tashqi bozorga chiqishidagi valyuta kursi bilan bog‘liq muammo"] },
+      { q: "72 qoidasiga ko‘ra yillik 12% stavkada pul taxminan necha yilda ikki baravar ko‘payadi?", o: ["6 yilda", "8 yilda", "12 yilda", "4 yilda"] },
+      { q: "CAPM qisqartmasi qanday ma’noni anglatadi?", o: ["Kapital aktivlarini baholash modeli", "Korporativ aktivlarni rejalashtirish modeli", "Kapital bozorini boshqarish mexanizmi", "Kredit portfelini monitoring qilish usuli"] },
+      { q: "Quyidagilardan qaysi biri firmaning aylanma kapitaliga kiradi?", o: ["Tovar-moddiy zaxiralar va debitorlik qarzlari", "Uzoq muddatga chiqarilgan korporativ obligatsiyalar", "Bino, inshoot va ishlab chiqarish uskunalari", "Patentlar, litsenziyalar va boshqa nomoddiy aktivlar"] },
+      { q: "Uy xo‘jaligi balansida sof boylik qanday aniqlanadi?", o: ["Aktivlar va majburiyatlar ayirmasi sifatida", "Daromad va xarajatlar ayirmasi sifatida", "Daromad va soliqlar ayirmasi sifatida", "Aktivlar va majburiyatlar yig‘indisi sifatida"] },
+      { q: "Bozor portfeli nima?", o: ["Barcha riskli aktivlarni bozor qiymatiga mutanosib ulushda o‘z ichiga olgan portfel", "Barcha riskli aktivlarni teng ulushlarda o‘z ichiga olgan diversifikatsiyalangan portfel", "Faqat davlat qimmatli qog‘ozlaridan tashkil topgan risksiz portfel", "Faqat eng yirik o‘nta kompaniya aksiyalaridan tashkil topgan portfel"] },
+      { q: "Aylanma kapitalni boshqarish nima?", o: ["Firmaning qisqa muddatli aktiv va majburiyatlarini boshqarish", "Firmaning aksiyadorlarga dividend to‘lash tartibini belgilash", "Firmaning qarz va xususiy kapital nisbatini belgilash jarayoni", "Firmaning uzoq muddatli investitsiya loyihalarini tanlash jarayoni"] },
+      { q: "Vaqt chizig‘i (time line) nima uchun qo‘llaniladi?", o: ["Pul oqimlarining miqdori va vaqtini ko‘rgazmali tasvirlash uchun", "Firmaning ichki tashkiliy tuzilmasini ko‘rgazmali tasvirlash uchun", "Mahsulot sotuvi geografiyasini ko‘rgazmali tasvirlash uchun", "Xodimlarning ish jadvalini ko‘rgazmali tasvirlash uchun"] },
+      { q: "Diskontlash nima?", o: ["Kelajakdagi pul oqimlarini joriy qiymatga keltirish jarayoni", "Qarz bo‘yicha foizlarni muddatidan oldin to‘lash jarayoni", "Tovar narxlarini mavsumiy ravishda pasaytirish jarayoni", "Joriy pul oqimlarini kelajakdagi qiymatga o‘tkazish jarayoni"] },
+      { q: "Moliyaviy qaror qabul qilishda muqobil variantlarni taqqoslash nima uchun zarur?", o: ["Eng foydali variantni tanlash uchun", "Xarajatlarni ataylab oshirib yuborish uchun", "Qaror qabul qilishni kechiktirish uchun", "Hisob-kitob qilishdan butunlay qochish uchun"] },
+      { q: "Sof foyda 50 mln so‘m, sotuvdan tushum 500 mln so‘m. Sof foyda marjasi qancha?", o: ["10%", "5%", "50%", "1%"] },
+      { q: "Quyidagilardan qaysi biri hosilaviy instrumentga misol bo‘ladi?", o: ["Opsion va fyuchers shartnomalari", "Davlat va korporativ obligatsiyalar", "Oddiy va imtiyozli aksiyalar", "Bank depoziti va jamg‘arma sertifikati"] },
+      { q: "Normal daromadlilik egri chizig‘i qanday shaklga ega?", o: ["Muddat ortishi bilan yuqoriga ko‘tariladi", "Muddat ortishi bilan pastga tushadi", "Faqat qisqa muddatlarda vertikal bo‘ladi", "Barcha muddatlar uchun gorizontal bo‘ladi"] },
+      { q: "Diversifikatsiya nima?", o: ["Mablag‘ni ko‘plab riskli aktivlarga taqsimlab, umumiy riskni kamaytirish", "Barcha mablag‘ni bitta eng daromadli aktivga joylashtirish", "Mukofot to‘lab, kelgusi zararni qoplash huquqini sotib olish", "Aktivni kelajakda qat’iy belgilangan narxda sotish bo‘yicha shartnoma tuzish"] },
+      { q: "Shaxsiy moliyaviy rejalashtirish nimadan boshlanadi?", o: ["Maqsadlarni aniqlash va hozirgi holatni baholashdan", "Kredit olib, joriy xarajatlarni ko‘paytirib yuborishdan", "Darhol birjada aksiyalar sotib olishni boshlashdan", "Barcha jamg‘armalarni bitta aktivga joylashtirishdan"] },
+      { q: "O‘zbekiston Respublikasi Markaziy bankining asosiy maqsadi nima?", o: ["Narxlar barqarorligini ta’minlash", "Davlat byudjetini tuzish va ijro etish", "Soliq stavkalarini belgilab borish", "Korxonalarga bevosita kredit berish"] },
+      { q: "Nol kuponli obligatsiyaning xususiyati qaysi?", o: ["Davriy foiz to‘lanmaydi, nominaldan arzon sotiladi", "Har yili yuqori foiz to‘lanadi, nominaldan qimmat sotiladi", "Muddati yo‘q, asosiy qarz hech qachon qaytarilmaydi", "Aksiyaga almashtiriladi, egasiga dividend to‘lanadi"] },
+      { q: "Aktiv 50% ehtimol bilan 20%, 50% ehtimol bilan 0% daromad keltiradi. Kutilgan daromad qancha?", o: ["10%", "20%", "0%", "5%"] },
+      { q: "Pul oqimlari to‘g‘risidagi hisobotda pul oqimlari qaysi faoliyat turlari bo‘yicha guruhlanadi?", o: ["Operatsion, investitsion va moliyaviy faoliyat", "Ichki, tashqi va aralash faoliyat turlari", "Ishlab chiqarish, savdo va xizmat ko‘rsatish", "Asosiy, yordamchi va xizmat ko‘rsatuvchi faoliyat"] },
+      { q: "Moliyaviy prognozlashda sotuvdan foiz usulining mohiyati nimada?", o: ["Ko‘plab moddalar sotuv hajmiga mutanosib o‘zgaradi deb faraz qilinadi", "Faqat soliq to‘lovlari sotuv hajmiga bog‘liq deb faraz qilinadi", "Barcha moddalar inflyatsiya darajasida o‘zgaradi deb faraz qilinadi", "Barcha moddalar o‘tgan yil darajasida o‘zgarmay qoladi deb faraz qilinadi"] },
+      { q: "Sotib olish (acquisition) nima?", o: ["Bir kompaniyaning boshqa kompaniya nazorat paketini xarid qilishi", "Kompaniyaning o‘z aksiyalarini ikkilamchi bozordan qayta sotib olishi", "Kompaniyaning yangi aksiyalarini birinchi marta ommaga sotishi", "Kompaniyaning eski uskunalarini boshqa firmaga sotib yuborishi"] },
+      { q: "Diskont stavkasi sifatida odatda nima olinadi?", o: ["Shunga o‘xshash riskli investitsiyadan kutilgan daromad stavkasi", "Mahsulot sotuv hajmining o‘tgan yilga nisbatan o‘sish sur’ati darajasi", "Korxona aksiyalarining nominal qiymatiga teng summa", "Korxona xodimlari ish haqining yillik o‘sish sur’ati"] },
+      { q: "Buxgalteriya balansi nimani ko‘rsatadi?", o: ["Muayyan sanadagi aktivlar, majburiyatlar va kapitalni", "Faqat korxonaning sotuv rejasini va prognozini", "Yil davomida olingan daromad va qilingan xarajatlarni", "Faqat operatsion faoliyatdagi pul oqimlarini"] },
+      { q: "1 000 000 so‘m yillik 10% oddiy foiz bilan 3 yilga qo‘yilsa, muddat oxirida qancha bo‘ladi?", o: ["1 300 000 so‘m", "1 331 000 so‘m", "1 100 000 so‘m", "1 030 000 so‘m"] },
+      { q: "Qarz bo‘yicha foiz stavkasi 20%, foyda solig‘i 15%. Soliqdan keyingi qarz qiymati qancha?", o: ["17%", "3%", "23%", "20%"] },
+      { q: "Moliya fani asosan nimani o‘rganadi?", o: ["Kamyob resurslarning vaqt bo‘yicha taqsimlanishini", "Tovarlarni ishlab chiqarish texnologiyalarini", "Davlat organlarining tashkiliy tuzilmasini", "Mehnat resurslarining hududlar bo‘yicha joylashuvini"] },
+      { q: "1 yildan keyin olinadigan 1 100 000 so‘mning joriy qiymati qancha (diskont stavkasi 10%)?", o: ["1 000 000 so‘m", "990 000 so‘m", "1 100 000 so‘m", "1 210 000 so‘m"] },
+      { q: "Foiz stavkasi oshsa, bugungi summaning kelajakdagi qiymati qanday o‘zgaradi?", o: ["Oshadi", "O‘zgarmaydi", "Nolga tenglashadi", "Kamayadi"] }
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    let selectedCount = 20;
+    let selectedTime = 30;
+    let orderMode = "random";
+
+    let quizList = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let timeoutCount = 0;
+    let wrongAnswersList = [];
+    let isAnswered = false;
+
+    let timerInterval = null;
+    let remainingTime = 30;
+    let autoNextTimeout = null;
+    let autoNextInterval = null;
+
+    // =========================================================================
+    // DOM ELEMENTS
+    // =========================================================================
+    const homeScreen = document.getElementById("homeScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+    const brandIcon = document.getElementById("brandIcon");
+
+    const countButtons = document.querySelectorAll("#countSelector button");
+    const selectedCountBadge = document.getElementById("selectedCountBadge");
+
+    const timeSlider = document.getElementById("timeSlider");
+    const timePresetButtons = document.querySelectorAll("#timePresets button");
+    const selectedTimeBadge = document.getElementById("selectedTimeBadge");
+
+    const orderButtons = document.querySelectorAll("#orderSelector button");
+    const startQuizBtn = document.getElementById("startQuizBtn");
+
+    const quitToHomeBtn = document.getElementById("quitToHomeBtn");
+    const questionCounter = document.getElementById("questionCounter");
+    const liveScore = document.getElementById("liveScore");
+    const timerBadge = document.getElementById("timerBadge");
+    const timerText = document.getElementById("timerText");
+    const overallProgress = document.getElementById("overallProgress");
+    const timerBar = document.getElementById("timerBar");
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+
+    const feedbackPanel = document.getElementById("feedbackPanel");
+    const feedbackMessage = document.getElementById("feedbackMessage");
+    const nextBtn = document.getElementById("nextBtn");
+    const autoNextText = document.getElementById("autoNextText");
+    const autoNextBar = document.getElementById("autoNextBar");
+
+    const resultEmoji = document.getElementById("resultEmoji");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultSubtitle = document.getElementById("resultSubtitle");
+    const scoreCircle = document.getElementById("scoreCircle");
+    const resultPercent = document.getElementById("resultPercent");
+    const statCorrect = document.getElementById("statCorrect");
+    const statWrong = document.getElementById("statWrong");
+    const statTimeout = document.getElementById("statTimeout");
+    const restartBtn = document.getElementById("restartBtn");
+    const homeBtn = document.getElementById("homeBtn");
+    const totalQuestionsSubtitle = document.getElementById("totalQuestionsSubtitle");
+    const toggleReviewBtn = document.getElementById("toggleReviewBtn");
+    const reviewCount = document.getElementById("reviewCount");
+    const reviewContainer = document.getElementById("reviewContainer");
+
+    totalQuestionsSubtitle.textContent = `${QUESTIONS.length} ta test savoli • Har safar javoblar tasodifiy (random) joylashadi`;
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      if (theme === "dark") {
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Kun";
+        brandIcon.style.color = "#001F3F";
+      } else {
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Tun";
+        brandIcon.style.color = "#FFFFFF";
+      }
+      try {
+        localStorage.setItem("quiz_theme", theme);
+      } catch (e) {}
+    }
+
+    const savedTheme = (() => {
+      try { return localStorage.getItem("quiz_theme"); } catch (e) { return null; }
+    })();
+    if (savedTheme === "dark" || savedTheme === "light") {
+      applyTheme(savedTheme);
+    } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      applyTheme("dark");
+    } else {
+      applyTheme("light");
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    // =========================================================================
+    // SETTINGS CONTROLS
+    // =========================================================================
+    countButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        countButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const rawCount = btn.dataset.count;
+        selectedCount = rawCount === "all" ? QUESTIONS.length : parseInt(rawCount, 10);
+        selectedCountBadge.textContent = selectedCount === QUESTIONS.length ? `Jami (${QUESTIONS.length} ta)` : `${selectedCount} ta`;
+      });
+    });
+
+    function updateTimeUI(val) {
+      selectedTime = parseInt(val, 10);
+      timeSlider.value = selectedTime;
+      selectedTimeBadge.textContent = `${selectedTime} soniya`;
+      timePresetButtons.forEach(b => {
+        b.classList.toggle("active", parseInt(b.dataset.time, 10) === selectedTime);
+      });
+    }
+
+    timeSlider.addEventListener("input", (e) => updateTimeUI(e.target.value));
+    timePresetButtons.forEach(btn => {
+      btn.addEventListener("click", () => updateTimeUI(btn.dataset.time));
+    });
+
+    orderButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        orderButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        orderMode = btn.dataset.order;
+      });
+    });
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showScreen(screenEl) {
+      [homeScreen, quizScreen, resultScreen].forEach(s => s.classList.remove("active"));
+      screenEl.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function clearTimers() {
+      if (timerInterval) clearInterval(timerInterval);
+      if (autoNextTimeout) clearTimeout(autoNextTimeout);
+      if (autoNextInterval) clearInterval(autoNextInterval);
+      timerInterval = null;
+      autoNextTimeout = null;
+      autoNextInterval = null;
+    }
+
+    // =========================================================================
+    // QUIZ ENGINE
+    // =========================================================================
+    function startQuiz() {
+      clearTimers();
+      const baseList = orderMode === "random" ? shuffleArray(QUESTIONS) : [...QUESTIONS];
+      quizList = baseList.slice(0, Math.min(selectedCount, QUESTIONS.length));
+      currentIndex = 0;
+      correctCount = 0;
+      wrongCount = 0;
+      timeoutCount = 0;
+      wrongAnswersList = [];
+      liveScore.textContent = "0";
+      showScreen(quizScreen);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      clearTimers();
+      isAnswered = false;
+      feedbackPanel.classList.add("hidden");
+
+      const currentQ = quizList[currentIndex];
+      const total = quizList.length;
+
+      questionCounter.textContent = `${currentIndex + 1} / ${total}`;
+      overallProgress.style.width = `${((currentIndex + 1) / total) * 100}%`;
+      questionText.textContent = `${currentIndex + 1}. ${currentQ.q}`;
+
+      // Build options with original correctness flag (index 0 is ALWAYS correct)
+      const optionsWithFlag = currentQ.o.map((text, idx) => ({
+        text,
+        isCorrect: idx === 0
+      }));
+      // Shuffle options randomly so the correct answer lands in A, B, C, or D
+      const shuffledOptions = shuffleArray(optionsWithFlag);
+      const letters = ["A", "B", "C", "D"];
+
+      optionsContainer.innerHTML = "";
+      shuffledOptions.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn w-full p-3.5 sm:p-4 rounded-2xl flex items-start gap-3 cursor-pointer";
+        btn.dataset.correct = opt.isCorrect ? "true" : "false";
+        btn.innerHTML = `
+          <span class="option-letter w-8 h-8 rounded-xl flex items-center justify-center text-sm font-extrabold shrink-0">${letters[i]}</span>
+          <span class="text-sm sm:text-base font-medium leading-snug pt-0.5">${opt.text}</span>
+        `;
+        btn.addEventListener("click", () => handleAnswer(btn));
+        optionsContainer.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function updateTimerAppearance() {
+      const ratio = remainingTime / selectedTime;
+      timerBar.style.width = `${Math.max(0, ratio * 100)}%`;
+      timerText.textContent = remainingTime;
+
+      timerBar.classList.remove("bg-emerald-500", "bg-amber-500", "bg-red-500");
+      timerBadge.classList.remove(
+        "bg-emerald-500/20", "text-emerald-600", "border-emerald-500/30",
+        "bg-amber-500/20", "text-amber-600", "border-amber-500/30",
+        "bg-red-500/20", "text-red-500", "border-red-500/30"
+      );
+
+      if (ratio > 0.5) {
+        timerBar.classList.add("bg-emerald-500");
+        timerBadge.classList.add("bg-emerald-500/20", "text-emerald-600", "border-emerald-500/30");
+      } else if (ratio > 0.25) {
+        timerBar.classList.add("bg-amber-500");
+        timerBadge.classList.add("bg-amber-500/20", "text-amber-600", "border-amber-500/30");
+      } else {
+        timerBar.classList.add("bg-red-500");
+        timerBadge.classList.add("bg-red-500/20", "text-red-500", "border-red-500/30");
+      }
+    }
+
+    function startTimer() {
+      remainingTime = selectedTime;
+      updateTimerAppearance();
+
+      timerInterval = setInterval(() => {
+        remainingTime--;
+        updateTimerAppearance();
+        if (remainingTime <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function disableOptionsAndReveal(selectedBtn) {
+      const allBtns = optionsContainer.querySelectorAll("button");
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        const isCorrect = btn.dataset.correct === "true";
+        if (isCorrect) {
+          btn.classList.add("option-correct");
+        } else if (btn === selectedBtn) {
+          btn.classList.add("option-wrong");
+        } else {
+          btn.classList.add("option-dimmed");
+        }
+      });
+    }
+
+    function handleAnswer(selectedBtn) {
+      if (isAnswered) return;
+      isAnswered = true;
+      clearTimers();
+
+      const isCorrect = selectedBtn.dataset.correct === "true";
+      disableOptionsAndReveal(selectedBtn);
+
+      if (isCorrect) {
+        correctCount++;
+        liveScore.textContent = String(correctCount);
+        feedbackMessage.textContent = "✅ To‘g‘ri javob!";
+        feedbackMessage.className = "text-sm font-bold text-emerald-500";
+      } else {
+        wrongCount++;
+        const currentQ = quizList[currentIndex];
+        const chosenText = selectedBtn.querySelector("span:last-child").textContent;
+        wrongAnswersList.push({
+          question: currentQ.q,
+          chosen: chosenText,
+          correct: currentQ.o[0],
+          timedOut: false
+        });
+        feedbackMessage.textContent = "❌ Noto‘g‘ri! To‘g‘ri javob yashil rangda belgilandi.";
+        feedbackMessage.className = "text-sm font-bold text-red-500";
+      }
+
+      startAutoAdvance();
+    }
+
+    function handleTimeout() {
+      if (isAnswered) return;
+      isAnswered = true;
+      timeoutCount++;
+      const currentQ = quizList[currentIndex];
+      wrongAnswersList.push({
+        question: currentQ.q,
+        chosen: "Vaqt tugadi (javob belgilanmadi)",
+        correct: currentQ.o[0],
+        timedOut: true
+      });
+      disableOptionsAndReveal(null);
+      feedbackMessage.textContent = "⏱ Vaqt tugadi! To‘g‘ri javob ko‘rsatildi.";
+      feedbackMessage.className = "text-sm font-bold text-amber-500";
+      startAutoAdvance();
+    }
+
+    function startAutoAdvance() {
+      feedbackPanel.classList.remove("hidden");
+      let countdownMs = 3000;
+      const stepMs = 100;
+      autoNextBar.style.width = "100%";
+      autoNextText.textContent = "Keyingi savolga 3 soniyada o‘tiladi...";
+
+      autoNextInterval = setInterval(() => {
+        countdownMs -= stepMs;
+        const secs = Math.max(0, Math.ceil(countdownMs / 1000));
+        autoNextBar.style.width = `${Math.max(0, (countdownMs / 3000) * 100)}%`;
+        autoNextText.textContent = secs > 0
+          ? `Keyingi savolga ${secs} soniyada o‘tiladi...`
+          : "Keyingi savolga o‘tilmoqda...";
+      }, stepMs);
+
+      autoNextTimeout = setTimeout(() => {
+        goNext();
+      }, 3000);
+    }
+
+    function goNext() {
+      clearTimers();
+      if (currentIndex + 1 < quizList.length) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      clearTimers();
+      const total = quizList.length;
+      const percent = Math.round((correctCount / total) * 100);
+
+      resultPercent.textContent = `${percent}%`;
+      statCorrect.textContent = String(correctCount);
+      statWrong.textContent = String(wrongCount);
+      statTimeout.textContent = String(timeoutCount);
+
+      if (percent >= 86) {
+        resultEmoji.textContent = "🏆";
+        resultTitle.textContent = "A’lo natija!";
+        resultSubtitle.textContent = "Moliya nazariyasi bo‘yicha bilimingiz juda yuqori!";
+        scoreCircle.style.borderColor = "#10B981";
+        scoreCircle.style.background = "rgba(16, 185, 129, 0.14)";
+      } else if (percent >= 70) {
+        resultEmoji.textContent = "🎉";
+        resultTitle.textContent = "Yaxshi natija!";
+        resultSubtitle.textContent = "Siz mavzuni yaxshi o‘zlashtirgansiz.";
+        scoreCircle.style.borderColor = "#3B82F6";
+        scoreCircle.style.background = "rgba(59, 130, 246, 0.14)";
+      } else {
+        resultEmoji.textContent = "📚";
+        resultTitle.textContent = "Yana harakat qiling!";
+        resultSubtitle.textContent = "Xato javoblarni ko‘rib chiqib, qayta urinib ko‘ring.";
+        scoreCircle.style.borderColor = "#F59E0B";
+        scoreCircle.style.background = "rgba(245, 158, 11, 0.14)";
+      }
+
+      reviewContainer.classList.add("hidden");
+      if (wrongAnswersList.length > 0) {
+        toggleReviewBtn.classList.remove("hidden");
+        reviewCount.textContent = String(wrongAnswersList.length);
+        reviewContainer.innerHTML = wrongAnswersList.map((item, idx) => `
+          <div class="p-3.5 rounded-2xl border border-white/20" style="background: var(--option-bg);">
+            <p class="text-xs sm:text-sm font-bold mb-2">${idx + 1}. ${item.question}</p>
+            <p class="text-xs font-semibold text-red-500 mb-1">✖ Sizning javobingiz: ${item.chosen}</p>
+            <p class="text-xs font-semibold text-emerald-500">✔ To‘g‘ri javob: ${item.correct}</p>
+          </div>
+        `).join("");
+      } else {
+        toggleReviewBtn.classList.add("hidden");
+        reviewContainer.innerHTML = "";
+      }
+
+      showScreen(resultScreen);
+    }
+
+    toggleReviewBtn.addEventListener("click", () => {
+      reviewContainer.classList.toggle("hidden");
+    });
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    startQuizBtn.addEventListener("click", startQuiz);
+    nextBtn.addEventListener("click", goNext);
+    restartBtn.addEventListener("click", startQuiz);
+    homeBtn.addEventListener("click", () => {
+      clearTimers();
+      showScreen(homeScreen);
+    });
+    quitToHomeBtn.addEventListener("click", () => {
+      clearTimers();
+      showScreen(homeScreen);
+    });
+  </script>
+</body>
+</html>
